@@ -1,0 +1,143 @@
+{
+  "unit": "m",
+  "axis": "Y up",
+  "origin": "center at ground level",
+  "models": [
+    {
+      "id": "taxi",
+      "name": "夜班出租车",
+      "about": "独立车轮、后窗除雾线、后灯组与顶灯。可从车尾检查灯罩与窗框衔接。",
+      "file": "models/taxi.glb",
+      "dimensions": [
+        2.1545,
+        1.7816,
+        4.7795
+      ],
+      "parts": 20,
+      "triangles": 63730,
+      "materials": 32,
+      "bytes": 1639392,
+      "sha256": "4d9157aadbac4b9100db65bdb08962b40d8b14aecb6e765357b80684a714e427",
+      "angle": -2.45
+    },
+    {
+      "id": "train",
+      "name": "通勤电车 · 头车",
+      "about": "弧面前窗、驾驶室、转向架、座椅和吊环。不含乘客及目的地文字。",
+      "file": "models/train.glb",
+      "dimensions": [
+        3.1165,
+        4.088,
+        18.6424
+      ],
+      "parts": 14,
+      "triangles": 34936,
+      "materials": 35,
+      "bytes": 1354044,
+      "sha256": "98956fdc170cf08c827580502add147a7b92ddad813bf9b317e469efad2be386",
+      "angle": 1.02
+    },
+    {
+      "id": "signal",
+      "name": "悬臂信号灯",
+      "about": "横置三灯、遮光罩和悬臂支柱。三块镜片各自使用独立材质。",
+      "file": "models/signal.glb",
+      "dimensions": [
+        3.026,
+        5.403,
+        0.6886
+      ],
+      "parts": 4,
+      "triangles": 4028,
+      "materials": 10,
+      "bytes": 137920,
+      "sha256": "12e97d6f08375b0d1bcb71d402f560f948e1c0042e618e85e9058609820365d7",
+      "angle": -0.57
+    },
+    {
+      "id": "bicycle",
+      "name": "通学自行车",
+      "about": "低跨点车架、车轮辐条、前篮和挡泥板。适合在街边作为尺度参照。",
+      "file": "models/bicycle.glb",
+      "dimensions": [
+        1.7542,
+        1.0349,
+        0.5453
+      ],
+      "parts": 2,
+      "triangles": 9080,
+      "materials": 9,
+      "bytes": 214072,
+      "sha256": "25f0fd85a4f6707739f650cf5896324ce67f6a92fd02f02ad845d1376e5133ed",
+      "angle": 0.72
+    },
+    {
+      "id": "sedan",
+      "name": "银灰轿车",
+      "about": "车灯罩、玻璃、座舱和四个车轮。可用于检查车漆和车窗的明暗层次。",
+      "file": "models/sedan.glb",
+      "dimensions": [
+        2.1613,
+        1.5317,
+        4.4918
+      ],
+      "parts": 9,
+      "triangles": 20890,
+      "materials": 28,
+      "bytes": 580292,
+      "sha256": "2c8058768abb30f5be03e30c011ba72e763574730ffef249078339733d9f9c86",
+      "angle": 0.73
+    },
+    {
+      "id": "van",
+      "name": "配送厢式车",
+      "about": "高车厢、侧门轨道、车顶和轮毂。可以和轿车对照车辆尺度与转弯净空。",
+      "file": "models/van.glb",
+      "dimensions": [
+        1.9861,
+        1.8365,
+        4.0599
+      ],
+      "parts": 11,
+      "triangles": 9746,
+      "materials": 25,
+      "bytes": 336300,
+      "sha256": "b67685f6205cc9150d0be390909cbae670392f1890ebbe62b2713e4cd39f8924",
+      "angle": -0.83
+    },
+    {
+      "id": "viaduct",
+      "name": "铆接钢铁路桥",
+      "about": "主梁、桥墩、检修走道、铆钉与管线分件。可分段修改构造。",
+      "file": "models/viaduct.glb",
+      "dimensions": [
+        75.0,
+        6.63,
+        6.1502
+      ],
+      "parts": 7,
+      "triangles": 43662,
+      "materials": 13,
+      "bytes": 2067692,
+      "sha256": "21ef73c569ba08b3950d1cd63556e7a92043b7704d2af750cf40a937d63f543e",
+      "angle": 0.27
+    },
+    {
+      "id": "pole",
+      "name": "街边电线杆",
+      "about": "线槽、爬梯、引线与紧固件。远距离架空线可按场地另行布置。",
+      "file": "models/pole.glb",
+      "dimensions": [
+        2.111,
+        10.398,
+        0.5059
+      ],
+      "parts": 4,
+      "triangles": 9520,
+      "materials": 13,
+      "bytes": 310084,
+      "sha256": "e96046a2509288f91d33c48f00dd20fe511ba5e879d2465e8e0d76d660d899fe",
+      "angle": 0.68
+    }
+  ]
+}

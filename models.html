@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="dark"><meta name="referrer" content="no-referrer">
+<title>模型检查 · Afterrain</title>
+<link rel="icon" href="app/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="app/style.css">
+<link rel="stylesheet" href="app/models.css">
+<script src="app/models.js" defer></script><script src="app/ui.js" defer></script><script src="app/viewer.js" defer></script>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="app/mark.svg" width="35" height="35" alt=""><b>影像对比台</b><span>AFTER RAIN</span></a>
+    <nav aria-label="主要功能">
+      <a href="index.html"><i data-ico="wipe"></i>画面对比</a>
+      <a href="models.html" aria-current="page"><i data-ico="cube"></i>模型检查</a>
+    </nav>
+    <div class="tools">
+      <button id="modelKeys" class="icon" title="查看操作说明" aria-label="操作说明"><i data-ico="help"></i></button>
+      <a class="primary" id="download" download="taxi.glb" href="models/taxi.glb"><i data-ico="download"></i>下载 GLB</a>
+    </div>
+  </div>
+</header>
+<main class="wrap main">
+  <section class="workspace">
+    <div id="deck" class="deck">
+      <div class="bar">
+        <div class="modes" role="group" aria-label="查看材质">
+          <button data-shade="0" aria-pressed="true"><i data-ico="wipe"></i>滑动</button>
+          <button data-shade="1" aria-pressed="false">白模</button>
+          <button data-shade="2" aria-pressed="false">材质</button>
+          <button data-shade="3" aria-pressed="false">法线</button>
+        </div>
+        <div class="zoom">
+          <button id="grid" class="icon" title="显示地面网格" aria-label="显示地面网格" aria-pressed="false"><i data-ico="grid"></i></button>
+          <button id="home" class="icon" title="复位视角" aria-label="复位视角"><i data-ico="reset"></i></button>
+          <button id="full" class="icon" title="全屏" aria-label="全屏"><i data-ico="full"></i></button>
+        </div>
+      </div>
+      <div id="screen" class="screen">
+        <canvas id="model" tabindex="0" width="960" height="540" aria-label="三维查看器，拖动旋转，滚轮缩放，方向键调整视角"></canvas>
+        <div class="tag" id="soloA"><b>A</b> 白模</div>
+        <div class="tag" id="soloB"><b>B</b> 材质</div>
+        <div id="divider" role="slider" tabindex="0" aria-label="白模与材质分界线" aria-valuemin="0" aria-valuemax="100" aria-valuenow="42">
+          <span class="grip"><i data-ico="both"></i></span>
+        </div>
+        <div id="loading" role="status">正在载入模型…</div>
+        <div id="trouble" role="alert" hidden></div>
+      </div>
+      <div class="modelNav">
+        <span class="moveHint"><i data-ico="move"></i>拖动旋转　滚轮缩放</span>
+        <div class="presets" role="group" aria-label="视角">
+          <button data-view="start">初始</button><button data-view="front">前视</button><button data-view="side">侧视</button><button data-view="top">俯视</button>
+        </div>
+        <div class="scales">
+          <button class="icon" id="zoomOut" title="缩小" aria-label="缩小"><i data-ico="minus"></i></button>
+          <button id="fit" class="mono" title="复位缩放">1×</button>
+          <button class="icon" id="zoomIn" title="放大" aria-label="放大"><i data-ico="plus"></i></button>
+        </div>
+      </div>
+    </div>
+    <aside class="sidebar">
+      <div class="settings">
+        <div class="sidehead"><strong id="modelName">街景模型</strong><small class="mono" id="modelSize"></small></div>
+        <p id="modelAbout"></p>
+        <div id="modelFacts"></div>
+      </div>
+      <div class="inspect">
+        <div class="sidehead"><strong>选择模型</strong><small id="total" class="mono"></small></div>
+        <div id="shelf"></div>
+      </div>
+      <div class="tip"><i data-ico="cube"></i><span>米制 · Y 轴向上 · 可直接导入 Blender</span></div>
+    </aside>
+  </section>
+  <footer><span>实时预览　·　简化材质与棚灯</span><button id="modelHelp">操作说明与模型格式</button><span class="version">v1.0</span></footer>
+</main>
+<dialog id="help">
+  <div class="dialoghead"><h2>检查模型</h2><button data-close aria-label="关闭"><i data-ico="x"></i></button></div>
+  <p>拖动分界线检查几何与材料。拖动模型旋转，按住 Shift 拖动平移。滚轮或双指捏合可以缩放。双击画面复位。</p>
+  <p>点击三维画面后，可以用方向键旋转、加减键缩放、Home 键复位。选中分界线时，左右方向键移动分界线。</p>
+  <p>颜色来自 GLB 材质参数。白模视图保留玻璃的透明度。法线视图按世界空间方向着色，观察曲面是否连续。灯光、阴影和地面网格由查看器生成。</p>
+  <p>文件为静态 GLB，采用米制，地面中心为原点。Blender 中可从“文件 → 导入 → glTF 2.0”打开。若浏览器无法预览，仍可从 models 文件夹取用模型。</p>
+</dialog>
+<div id="toast" hidden role="status"></div>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="dark"><meta name="referrer" content="no-referrer">
+<title>影像对比台 · Afterrain</title>
+<link rel="icon" href="app/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="app/style.css">
+<script src="app/ui.js" defer></script><script src="app/compare.js" defer></script><script src="app/meter.js" defer></script>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap">
+    <a class="brand" href="#main"><img src="app/mark.svg" width="35" height="35" alt=""><b>影像对比台</b><span>AFTER RAIN</span></a>
+    <nav aria-label="主要功能">
+      <a href="#main" aria-current="page"><i data-ico="wipe"></i>画面对比</a>
+      <a href="models.html" target="_blank" rel="noopener" title="在新标签页检查模型，保留对比进度"><i data-ico="cube"></i>模型检查</a>
+    </nav>
+    <div class="tools">
+      <button class="fine" id="sample" title="重新打开 6 秒列车过桥演示"><i data-ico="play"></i>试看片段</button>
+      <button class="icon" id="keys" aria-label="使用说明和快捷键" title="快捷键与帮助（?）"><i data-ico="help"></i></button>
+      <button class="secondary" id="notesOpen" aria-label="审片记录" title="查看标记与导出审片记录"><i data-ico="bookmark"></i><span>标记</span><b id="noteCount" hidden></b></button>
+      <button class="primary" id="upload"><i data-ico="folder"></i>打开<span>文件</span></button>
+    </div>
+  </div>
+</header>
+<main class="wrap main blank" id="main">
+  <section class="workspace">
+    <div id="deck" class="deck">
+      <div class="bar">
+        <div class="modes" role="group" aria-label="画面对比方式">
+          <button data-mode="wipe" aria-pressed="true" title="左右拖动分界线"><i data-ico="wipe"></i>滑动</button>
+          <button data-mode="side" aria-pressed="false" title="并排查看两张完整画面"><i data-ico="side"></i>并排</button>
+          <button data-mode="blend" aria-pressed="false" title="调整两幅画面的叠加比例"><i data-ico="blend"></i>叠加</button>
+          <button data-mode="diff" aria-pressed="false" title="显示两边的差异，亮度放大 3 倍"><i data-ico="diff"></i>差异</button>
+        </div>
+        <div class="zoom">
+          <button class="icon" id="zoomOut" title="缩小" aria-label="缩小"><i data-ico="minus"></i></button>
+          <button id="fit" class="mono" title="复位画面大小和位置">1×</button>
+          <button class="icon" id="zoomIn" title="放大" aria-label="放大"><i data-ico="plus"></i></button>
+          <button class="icon" id="full" aria-label="全屏" title="全屏（F）"><i data-ico="full"></i></button>
+        </div>
+      </div>
+      <div id="screen" class="screen" data-mode="wipe">
+        <div id="empty">
+          <div class="welcome">
+            <h1>把两份素材拖到这里</h1>
+            <p>图片、视频自由搭配，也可以分别选择</p>
+          </div>
+          <div class="targets">
+            <label class="drop-slot"><input type="file" id="dropA" accept="image/jpeg,image/png,image/webp,image/avif,image/bmp,video/*" aria-label="选择素材 A">
+              <b>A</b><strong>选择左侧素材</strong><small>点击或拖入</small><i data-ico="plus"></i></label>
+            <label class="drop-slot"><input type="file" id="dropB" accept="image/jpeg,image/png,image/webp,image/avif,image/bmp,video/*" aria-label="选择素材 B">
+              <b>B</b><strong>选择右侧素材</strong><small>点击或拖入</small><i data-ico="plus"></i></label>
+          </div>
+          <button id="example"><i data-ico="pattern"></i>用测试图试试滑杆</button>
+        </div>
+        <div id="feeds" aria-hidden="true"></div>
+        <canvas id="image" width="960" height="540" aria-label="同步对照画面"></canvas>
+        <button id="soloA" class="tag" title="单看 A，再点恢复对比"><b>A</b><span></span></button>
+        <button id="soloB" class="tag" title="单看 B，再点恢复对比"><b>B</b><span></span></button>
+        <div id="divider" role="slider" tabindex="0" aria-label="左右分界线" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-orientation="horizontal">
+          <span class="grip"><i data-ico="both"></i></span>
+        </div>
+        <label id="opacityBox" hidden><b>A</b><input id="opacity" type="range" min="0" max="100" value="50" aria-label="B 的不透明度"><b>B</b></label>
+        <span class="badge" id="viewBadge" hidden></span>
+        <div id="loading" hidden role="status">正在对齐画面…</div>
+        <div id="trouble" role="alert" hidden></div>
+      </div>
+      <div class="transport">
+        <div id="rail"><div id="ticks"></div><input id="time" type="range" min="0" max="0" value="0" step="1" aria-label="时间轴帧号"></div>
+        <div class="controls">
+          <button id="play" class="play" aria-label="播放" title="播放 / 暂停（空格）"><i data-ico="play"></i></button>
+          <button id="prev" class="icon" aria-label="上一帧" title="上一帧（←）"><i data-ico="prev"></i></button>
+          <button id="next" class="icon" aria-label="下一帧" title="下一帧（→）"><i data-ico="next"></i></button>
+          <output class="clock mono"><span id="elapsed"></span><small id="duration"></small></output>
+          <label class="frame"><span>帧</span><input type="number" min="0" max="0" value="0" step="1" id="frame" class="mono" aria-label="输入帧号后回车跳转"></label>
+          <span class="grow"></span>
+          <select id="rate" aria-label="播放速度" title="播放速度"><option value="0.125">⅛×</option><option value="0.25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+          <button id="repeat" class="icon" aria-label="区间循环" aria-pressed="true" title="循环播放当前片段（L）"><i data-ico="repeat"></i></button>
+          <button id="sound" class="icon" aria-label="声音" title="打开或关闭声音（M）"><i data-ico="mute"></i></button>
+          <button id="addMark" class="icon" title="标记这一帧（B）" aria-label="标记当前帧"><i data-ico="addMark"></i></button>
+        </div>
+      </div>
+    </div>
+    <aside aria-label="素材和检查点" class="sidebar">
+      <div class="settings">
+        <div class="sidehead"><strong id="title">对比素材</strong><button id="swap" class="fine" title="互换画面和左右音源（X）"><i data-ico="switch"></i>互换</button></div>
+        <div id="slotA" class="slot"><b>A</b><select id="sourceA" aria-label="左侧素材 A"></select><i data-ico="down"></i></div>
+        <div id="slotB" class="slot"><b>B</b><select id="sourceB" aria-label="右侧素材 B"></select><i data-ico="down"></i></div>
+        <div class="rangeinfo"><span id="range">等候打开素材</span><button id="adjust" class="fine" aria-expanded="false"><i data-ico="tune"></i>同步</button></div>
+        <div id="sync" hidden>
+          <div class="settingline"><label for="bias">B 偏移 / 帧</label><button id="biasDown" aria-label="B 退一帧">−</button><input type="number" id="bias" value="0" step="1"><button id="biasUp" aria-label="B 进一帧">＋</button><button id="resetBias">归零</button></div>
+          <div class="settingline"><label for="audioTrack">声音来源</label><select id="audioTrack"><option value="B">听 B</option><option value="A">听 A</option></select></div>
+          <div class="settingline" id="fpsRow" hidden><label for="fps">本地时间轴 / fps</label><select id="fps"><option>23.976</option><option selected>24</option><option>25</option><option>29.97</option><option>30</option><option>48</option><option>50</option><option>59.94</option><option>60</option></select></div>
+          <p>正值让 B 读取更晚的画面。时间轴自动裁到双方重叠的时段。</p>
+        </div>
+      </div>
+      <div class="inspect">
+        <div class="sidehead"><strong id="inspectTitle">怎样对比</strong><button class="fine" id="clear" hidden><i data-ico="x"></i>清空</button></div>
+        <div id="howto">
+          <p><b>01</b>将两个文件放到 A、B 区域。</p>
+          <p><b>02</b>拖动中线检查差异。点击 A 或 B 单看，再点回到对比。</p>
+          <p><b>03</b>暂停后用方向键逐帧切换。两段起点不同，可在同步面板校准。</p>
+        </div>
+        <p id="hint" hidden></p>
+        <div id="parameters" hidden></div>
+        <div class="events" id="events"></div>
+        <button class="secondary" id="measure" hidden><i data-ico="graph"></i>框选区域检查亮度</button>
+        <button id="direction" class="secondary" hidden><i data-ico="rotate"></i>切换为上下滑动</button>
+      </div>
+      <div class="tip" id="tip"><i data-ico="shield"></i><span>只在本机读取，素材不会上传。</span></div>
+    </aside>
+  </section>
+  <footer><span><i data-ico="shield"></i> 本地处理　·　可离线使用</span><button id="instructions">使用方法与快捷键</button><span class="version">v1.0</span></footer>
+</main>
+<div id="drop" hidden><span>将素材拖到 A 或 B 一侧</span></div>
+<dialog id="importDialog">
+  <div class="dialoghead"><h2>对比自己的素材</h2><button data-close aria-label="关闭"><i data-ico="x"></i></button></div>
+  <p>选择两张图片、两个视频，或用一张静帧对照视频。素材只在你的设备上读取。</p>
+  <div id="picks"></div>
+  <p id="pickStatus" aria-live="polite">文件只在当前浏览器中读取。刷新后需要重新选择。</p>
+  <div class="dialogfoot"><button class="secondary" data-close>取消</button><button id="useFiles" class="primary">开始对比</button></div>
+</dialog>
+<dialog id="help">
+  <div class="dialoghead"><h2>怎样看对比</h2><button data-close aria-label="关闭"><i data-ico="x"></i></button></div>
+  <p>打开两份文件，拖动画面中线。两边共用时间轴，放大后在画面上拖动平移。单看时，再点同一个标签即可回到对比。</p>
+  <p>内置演示仅有一段 6 秒的静音视频。它把同步的白模和成片放在同一个画面内，滑杆两边始终对应同一帧。点右上角“打开”换成自己的文件。</p>
+  <div id="keylist"></div>
+  <p>帧号从 0 开始。导入视频时，请在同步面板选择实际帧率。若素材帧率不同，会按共同的播放时间取样。视频跳帧受浏览器解码能力影响，判断细节时请暂停逐帧看。</p>
+  <p>同时拖入两个文件可替换两边。只拖入一个文件时，按落点替换 A 或 B。按住 Ctrl 并滚动可缩放，放大后拖动平移。</p>
+  <p>在同步面板中设定 B 的帧偏移。差异视图将显示差异放大 3 倍，适合查找变化位置。色彩显示受浏览器、缩放和屏幕影响，数值判断请回到原文件。</p>
+  <p>打开自己的视频后，点击“框选区域检查亮度”，在静止的细节上画一个矩形。曲线显示相邻时间点的平均亮度变化。运动、曝光或压缩同样会造成变化。内置演示在本地以文件路径打开，无法跨浏览器安全读取像素，所以此功能仅用于你主动打开的素材。</p>
+  <p>点击标记保存当前时间、文件名和意见。关闭页面之前，可将记录导出为 Markdown 文本。清空素材也会清空标记。</p>
+</dialog>
+<dialog id="notes">
+  <div class="dialoghead"><h2>审片标记</h2><button data-close aria-label="关闭"><i data-ico="x"></i></button></div>
+  <p id="noteNow"></p>
+  <form id="noteForm"><textarea id="comment" rows="3" placeholder="这里有什么问题？记录区域、预期和复查办法。" maxlength="2400" aria-label="标记内容"></textarea>
+  <div class="dialogfoot"><button class="secondary" type="button" id="export">导出记录</button><button type="submit" id="saveNote" class="primary">添加标记</button></div></form>
+  <div id="noteList"></div><p id="noteHint">标记在当前页面有效，关闭页面前请导出 Markdown。</p>
+</dialog>
+<dialog id="meter">
+  <div class="dialoghead"><h2>检查局部亮度</h2><button data-close aria-label="关闭"><i data-ico="x"></i></button></div>
+  <p>在静止的细节上拖出选区。A、B 按相同的画面比例取样，开始前请确认帧率和对齐位置。</p>
+  <div class="meterTop">
+    <label>框选参考 <select id="meterRef" aria-label="参考素材"><option value="0">A</option><option value="1" selected>B</option></select></label>
+    <label>窗口 <select id="meterCount" aria-label="取样帧数"><option>12</option><option selected>24</option><option>48</option><option>96</option></select> 帧</label>
+    <button id="meterFull" class="fine">框选全画面</button>
+  </div>
+  <canvas id="meterPreview" aria-label="选择要测量的区域，按方向键移动，按加减键调整大小" tabindex="0"></canvas>
+  <div class="meterTop"><small id="meterHint" role="status"></small><button class="primary" id="meterStart">测量</button></div>
+  <div id="meterResult" hidden>
+    <div id="meterLegend"><span id="meterA"></span><span id="meterB"></span></div>
+    <canvas id="meterPlot" width="1080" height="208" role="slider" tabindex="0" aria-label="亮度曲线，点击或用方向键定位"></canvas>
+    <div class="meterTop"><span id="meterAt"></span><button class="fine" id="meterCSV"><i data-ico="download"></i>导出 CSV</button><button class="secondary" id="meterGo">回看这一帧</button></div>
+  </div>
+  <p>数值是浏览器显示的 RGB 加权亮度，范围 0–255。曲线显示每帧相对前一帧的变化量，运动、曝光和压缩都会影响读数。</p>
+</dialog>
+<div id="toast" hidden role="status"></div>
+</body></html>
