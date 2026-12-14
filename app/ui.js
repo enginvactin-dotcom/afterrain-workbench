@@ -2,6 +2,7 @@
 const $=id=>document.getElementById(id);
 const all=(css,root=document)=>Array.from(root.querySelectorAll(css));
 const paths={
+  region:'M8 4H4v4m12-4h4v4M8 20H4v-4m12 4h4v-4M8 8h8v8H8z',
   graph:'M3 3v18h18M5 16l4-5 3 2 4-8 4 4',
   grid:'M3 3h18v18H3zM3 9h18M3 15h18M9 3v18m6 0V3',
   folder:'M2 7V5h8l2 3h10v11H2V7Zm0 4h20',

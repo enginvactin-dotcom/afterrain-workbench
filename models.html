@@ -5,17 +5,18 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark"><meta name="referrer" content="no-referrer">
 <title>模型检查 · Afterrain</title>
-<link rel="icon" href="app/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="app/style.css">
+<link rel="icon" href="app/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="app/style.css?v=2">
 <link rel="stylesheet" href="app/models.css">
-<script src="app/models.js" defer></script><script src="app/ui.js" defer></script><script src="app/viewer.js" defer></script>
+<script src="app/models.js" defer></script><script src="app/ui.js?v=2" defer></script><script src="app/viewer.js" defer></script>
 </head>
 <body>
 <header class="mast">
   <div class="wrap">
     <a class="brand" href="index.html"><img src="app/mark.svg" width="35" height="35" alt=""><b>影像对比台</b><span>AFTER RAIN</span></a>
     <nav aria-label="主要功能">
-      <a href="index.html"><i data-ico="wipe"></i>画面对比</a>
+      <a href="index.html"><i data-ico="wipe"></i>问题帧检测</a>
       <a href="models.html" aria-current="page"><i data-ico="cube"></i>模型检查</a>
+      <a href="guide/index.html" target="_blank" rel="noopener"><i data-ico="book"></i>经验手册</a>
     </nav>
     <div class="tools">
       <button id="modelKeys" class="icon" title="查看操作说明" aria-label="操作说明"><i data-ico="help"></i></button>
@@ -74,7 +75,7 @@
       <div class="tip"><i data-ico="cube"></i><span>米制 · Y 轴向上 · 可直接导入 Blender</span></div>
     </aside>
   </section>
-  <footer><span>实时预览　·　简化材质与棚灯</span><button id="modelHelp">操作说明与模型格式</button><span class="version">v1.0</span></footer>
+  <footer><span>实时预览　·　简化材质与棚灯</span><button id="modelHelp">操作说明与模型格式</button><span class="version">v2.0</span></footer>
 </main>
 <dialog id="help">
   <div class="dialoghead"><h2>检查模型</h2><button data-close aria-label="关闭"><i data-ico="x"></i></button></div>

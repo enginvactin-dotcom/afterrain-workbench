@@ -11,12 +11,14 @@ from pathlib import Path
 
 from pack import HEADER, MODELS, ROOT
 
-DEMO = 'example/crossing.mp4'
-DEMO_HASH = '53574313d6d6267731430d2f5d90b7190e118e9af29f56df3f9f48a11d44eaca'
+DEMO = 'example/reflection.mp4'
+DEMO_HASH = '7ae39b6a5b418a888290b789095827e333347d2c66e2ce7a8c4d5d44a7837af9'
 SUMS = 'SHA256SUMS.txt'
 TEXT = ('.gitattributes', '.gitignore', 'README.md', 'index.html', 'models.html',
         'app/mark.svg', 'app/style.css', 'app/ui.js', 'app/compare.js', 'app/meter.js',
         'app/viewer.js', 'app/models.css', 'app/models.js', 'models/catalog.json',
+        'guide/README.md', 'guide/index.html', 'guide/guide.css',
+        'guide/workflow.md', 'guide/troubleshooting.md', 'guide/qa.md',
         'models/README.md', 'tools/check.py', 'tools/pack.py')
 FILES = sorted((*TEXT, DEMO, *('models/' + i + '.glb' for i in MODELS)))
 
@@ -55,14 +57,14 @@ def verify_excerpt(data):
     require(rate > 0 and duration == 6 * rate, 'Expected exactly 6 seconds')
     tables = atoms(atoms(media[b'minf'])[b'stbl'])
     desc = tables[b'stsd']
-    require(desc[12:16] == b'avc1' and struct.unpack_from('>HH', desc, 40) == (1920, 540), 'Invalid frame size or codec')
+    require(desc[12:16] == b'avc1' and struct.unpack_from('>HH', desc, 40) == (960, 540), 'Invalid frame size or codec')
     runs, frames, step = struct.unpack_from('>III', tables[b'stts'], 4)
     require((runs, frames, step * 24) == (1, 144, rate), 'Incorrect sample timing')
     fixed, count = struct.unpack_from('>II', tables[b'stsz'], 4)
     require(fixed == 0 and count == 144, 'Incorrect number of samples')
     sizes = struct.unpack('>144I', tables[b'stsz'][12:])
     require(sum(sizes) == len(tree[b'mdat']), 'Unaccounted payload bytes')
-    print('Demo: 1 silent AVC track, 144 frames, 6.000 s, two 960 x 540 views.')
+    print('Demo: 1 silent AVC track, 144 frames, 6.000 s, one 960 x 540 view.')
 
 
 def verify_glb(data, m):

@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>影像制作与问题帧排查 · Afterrain 经验手册</title>
+<meta name="description" content="从城市街景的制作与返工，学习排查反射闪烁、边缘锯齿、动作与接缝。附局部亮度实测和审片清单。">
+<link rel="stylesheet" href="guide.css">
+</head>
+<body id="top">
+<a class="skip" href="#reading">跳到正文</a>
+<header class="cover">
+ <div class="wrap">
+  <div class="mast"><span>AFTER RAIN　/　影像手册</span>
+   <nav aria-label="关联工具"><a href="https://enginvactin-dotcom.github.io/afterrain-workbench/">问题帧检测 ↗</a><a href="https://enginvactin-dotcom.github.io/afterrain-workbench/models.html">模型检查 ↗</a></nav>
+  </div>
+  <div class="title"><div><h1>影像制作与问题帧排查</h1><p>从一处湿路倒影，回看镜头、光照与交付。</p></div>
+  <a class="jump" href="#troubleshooting-02">从倒影实测读起　↓</a></div>
+ </div>
+</header>
+<nav class="bar" aria-label="手册分章"><div class="wrap"><a href="#workflow"><span>01</span>制作流程</a><a href="#troubleshooting"><span>02</span>纠错手册</a><a href="#qa"><span>03</span>QA 手册</a><a class="source" href="https://github.com/enginvactin-dotcom/afterrain-workbench/tree/main/guide">GitHub 文字版　↗</a></div></nav>
+<main class="wrap" id="reading">
+<article id="workflow" aria-labelledby="workflow-title">
+ <aside><div class="contents"><div class="part"><b>01</b><span>镜头与制作</span></div><nav aria-label="制作流程目录"><a href="#workflow-01"><span>01</span>从观众第一眼看到的地方开始</a><a href="#workflow-02"><span>02</span>先用白模检查构图与尺度</a><a href="#workflow-03"><span>03</span>用一条时间轴排动作与声音</a><a href="#workflow-04"><span>04</span>给光照和材质设参照物</a><a href="#workflow-05"><span>05</span>每轮预演只回答几件事</a><a href="#workflow-06"><span>06</span>先量耗时，再定渲染计划</a><a href="#workflow-07"><span>07</span>让每个阶段都能回查</a><a href="#workflow-08"><span>08</span>循环和封存单独验收</a></nav>
+ <a class="back" href="#top">↑　返回页首</a></div></aside>
+ <div class="body">
+ <header><p class="tag">01　/　PRODUCTION</p><h2 id="workflow-title">制作流程</h2><p>用一段短镜头回答一个具体问题。没有把握的地方越早看见，改动就越便宜。以下顺序适合固定机位、移动镜头、产品展示和短循环，按项目取舍。</p></header>
+ <section id="workflow-01"><h3><a href="#workflow-01" aria-label="第 01 节的链接">01</a>从观众第一眼看到的地方开始</h3>
+<p>在镜头单上写下画幅、帧率、时长、镜头高度、主光方向、主要动作和声音事件。再加一句话，说明观众应该先看哪里，动作发生后视线移向哪里。</p>
+<p>例如，远处一列车横穿画面，遮住街道尽头的太阳。车尾离开后，路面逐渐变亮，近处车辆开始转弯。先让这三个事件按顺序读得清，再增加细小的环境运动。若同时有三个明亮物体抢注意力，试着错开动作或降低其中一处的局部对比。</p>
+<blockquote>
+<p>固定机位也有镜头调度。前后景运动的方向、速度、遮挡和入画时刻，都能改变观众的视线。</p>
+</blockquote>
+</section>
+<section id="workflow-02"><h3><a href="#workflow-02" aria-label="第 02 节的链接">02</a>先用白模检查构图与尺度</h3>
+<p>用轮径、台阶、门框、栏杆等已知尺寸交叉检查比例。先放主体和大体块，再布置地面、边界、接触细节和远景。移动镜头至少检查起点、中点、终点和最靠近前景的时刻。</p>
+<div class="table" tabindex="0" role="region" aria-label="数据表，可左右滚动"><table>
+<thead>
+<tr>
+<th>看哪一层</th>
+<th>先问什么</th>
+<th>改完复查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>白模与剪影</td>
+<td>主体是否突出，透视是否像缩微模型</td>
+<td>机位高度、焦距、相对尺度、轮胎落地</td>
+</tr>
+<tr>
+<td>接触与厚度</td>
+<td>车窗像一张平面吗，路沿有厚度吗</td>
+<td>倒角、缝隙、阴影和透光边缘</td>
+</tr>
+<tr>
+<td>基础色与粗糙度</td>
+<td>不同材料是否都出现一样宽的高光</td>
+<td>用同一盏灯从不同角度看亮带宽度</td>
+</tr>
+<tr>
+<td>成片显色</td>
+<td>亮部细节、暗部层次、肤色是否保留</td>
+<td>锁定曝光比较前后版本，检查高光是否被截平</td>
+</tr>
+</tbody>
+</table></div>
+<p>人物靠近镜头时，单独验证脸部、眼神、发际线、皮肤反射和关节动作。先看转头、眨眼与走动的连续帧。若现有资产经不起这个画幅，可以换资产或重新安排构图。</p>
+</section>
+<section id="workflow-03"><h3><a href="#workflow-03" aria-label="第 03 节的链接">03</a>用一条时间轴排动作与声音</h3>
+<p>把编码后的首帧记为 0。固定帧率下，第 i 帧的时间是 i ÷ fps。若制作软件从第 1 帧开始，交接时明确两套编号相差一帧。时间线、测量记录和文件名沿用同一份对照表。</p>
+<p><strong>车辆转弯。</strong> 在俯视图标出后轴中心、前轮和车身四角，分别检查接近、收油、弯中、回正和加速。直道速度合理但弯中转得过快时，先调弯道曲率与弯中速度。连带复看转向灯、车灯扫过路边的位置和轮胎声音。</p>
+<p><strong>远景运动。</strong> 给处于等候、通过和离场状态的交通参与者安排不同节奏。远景车辆可以停，但要看得出停下的原因。让驶出画面的物体在镜头外复位，换机位后再查一次。</p>
+<p><strong>声音。</strong> 先定事件和距离，再找能表达该空间的录音。留存作者、来源、使用条件、截取起止、变速与混音记录。48 kHz、24 fps 下每帧对应每声道 2,000 个采样。非整数帧率按整段时间换算，避免逐帧舍入累积误差。</p>
+</section>
+<section id="workflow-04"><h3><a href="#workflow-04" aria-label="第 04 节的链接">04</a>给光照和材质设参照物</h3>
+<p>每个机位保留一处亮窗、一块暗墙、一处高光和一片没有遮挡的中间调。先锁定曝光、相机和种子，逐项加入直射、环境填充、反射、雾和辉光。每次回看相同的位置。</p>
+<p>湿路可以分开看底色、石粒、修补痕迹、粗糙度和水层。把积水覆盖范围、粗糙度和法线强度分开控制。若车漆、玻璃和路面同时泛出均匀白光，先用单灯测试确认高光形状，再决定调材质还是灯具。</p>
+</section>
+<section id="workflow-05"><h3><a href="#workflow-05" aria-label="第 05 节的链接">05</a>每轮预演只回答几件事</h3>
+<div class="table" tabindex="0" role="region" aria-label="数据表，可左右滚动"><table>
+<thead>
+<tr>
+<th>预演目的</th>
+<th>可以先省的成本</th>
+<th>尽量保持一致</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>路线、节奏和声音</td>
+<td>简化材质，降低像素与采样</td>
+<td>镜头、动作时长、事件时刻、音轨</td>
+</tr>
+<tr>
+<td>反光、噪声和阴影</td>
+<td>只看代表性短段或局部</td>
+<td>灯位、曝光、快门、降噪和显色顺序</td>
+</tr>
+<tr>
+<td>锯齿与细线</td>
+<td>只做小范围的目标分辨率测试</td>
+<td>最终像素密度、抗锯齿、缩放与编码</td>
+</tr>
+<tr>
+<td>首尾接缝</td>
+<td>先看跨边界的连续片段</td>
+<td>周期、速度、运动模糊、环境声</td>
+</tr>
+</tbody>
+</table></div>
+<p>动作可以先用带声的低清连续片核对。把光照和边缘质量留给同条件短段验证。若预演与定稿同时改变分辨率、采样、降噪和编码，记录这些区别，避免把结果归到其中一项。</p>
+</section>
+<section id="workflow-06"><h3><a href="#workflow-06" aria-label="第 06 节的链接">06</a>先量耗时，再定渲染计划</h3>
+<p>选择包含复杂反射和大量运动的片段，先让设备进入稳定状态。分别记录场景载入、光追、降噪、合成、编码和解码复核的耗时。并行执行时记下各阶段等待时间与峰值显存。</p>
+<p><strong>估算例子。</strong> 24 fps 的 6 秒片段有 144 帧。若一个完整输出帧平均用 20 秒，串行计算约需 48 分钟，还要另计载入与验收。若每帧要出两遍光照，就按完成两遍和合成的总成本估算。</p>
+<p>检查输出文件实际像素。3840 × 2160 的场景若渲染比例为 50%，得到 1920 × 1080。后续放大编码到 4K，文件尺寸会变化，原始细节仍受前一阶段限制。</p>
+</section>
+<section id="workflow-07"><h3><a href="#workflow-07" aria-label="第 07 节的链接">07</a>让每个阶段都能回查</h3>
+<p>至少给关键帧保留一条完整处理链，依次为场景线性图、降噪后图、显色图和最终解码图。记录软件版本、实际生效的设置、时间基准、色彩变换与素材版本。先验证第一小批结果，再铺开整段。</p>
+<p>长任务保存连续完成的帧段、缺帧清单和恢复方法。进度按可连续播放的帧数计算。假设已算出 120 帧，但第 49 帧缺失，那么从 0 开始只能连续看前 49 帧。</p>
+</section>
+<section id="workflow-08"><h3><a href="#workflow-08" aria-label="第 08 节的链接">08</a>循环和封存单独验收</h3>
+<p>时长 T、帧率 fps 的循环可取 N = round(T × fps)。交付 0 到 N−1。额外计算 N、N+1，与 0、1 对照位置、速度和反射。让快门覆盖的前后子帧也能跨越周期。</p>
+<p>把两轮接在一个视频里播放，再与单文件循环比较。检查跨界声像、混响尾音与背景底噪。封存前，从独立目录试恢复一个片段。确认能解码、能调色、能找到依赖后，再清理可重建的临时文件。</p>
+</section>
+ <footer><a href="https://github.com/enginvactin-dotcom/afterrain-workbench/blob/main/guide/workflow.md">阅读 Markdown 原文</a><a href="#troubleshooting">下一章　纠错手册　→</a></footer>
+ </div>
+</article>
+<article id="troubleshooting" aria-labelledby="troubleshooting-title">
+ <aside><div class="contents"><div class="part"><b>02</b><span>从症状到测试</span></div><nav aria-label="纠错手册目录"><a href="#troubleshooting-01"><span>01</span>从症状找到第一项测试</a><a href="#troubleshooting-02"><span>02</span>从一处倒影开始</a><a href="#troubleshooting-03"><span>03</span>沿处理链向前追</a><a href="#troubleshooting-04"><span>04</span>灯光树、限幅与采样怎么选</a><a href="#troubleshooting-05"><span>05</span>只修影响最大的灯组</a><a href="#troubleshooting-06"><span>06</span>高分辨率、降噪和细线</a><a href="#troubleshooting-07"><span>07</span>动作、接缝与性能</a></nav>
+ <a class="back" href="#top">↑　返回页首</a></div></aside>
+ <div class="body">
+ <header><p class="tag">02　/　TROUBLESHOOTING</p><h2 id="troubleshooting-title">纠错手册</h2><p>先找出问题从哪一步开始，再决定改渲染、动画、合成还是编码。用同一对帧、同一选区和邻近参照物做第一次比较。修正后，另挑一段没有参与调参的画面复查。</p></header>
+ <section id="troubleshooting-01"><h3><a href="#troubleshooting-01" aria-label="第 01 节的链接">01</a>从症状找到第一项测试</h3>
+<div class="table" tabindex="0" role="region" aria-label="数据表，可左右滚动"><table>
+<thead>
+<tr>
+<th>看见什么</th>
+<th>第一步</th>
+<th>还需要排除</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>停住的车，倒影忽明忽暗</td>
+<td>框住反光，再单独量旁边的路面</td>
+<td>转向灯、阴影、曝光、灯光采样</td>
+</tr>
+<tr>
+<td>平均亮度很稳，表面仍像在爬</td>
+<td>对照像素差与逐帧细节</td>
+<td>微小运动、锐化、降噪残差</td>
+</tr>
+<tr>
+<td>天空和招牌按固定节奏起伏</td>
+<td>对照显色图与视频解码图</td>
+<td>关键帧、共享的曝光曲线</td>
+</tr>
+<tr>
+<td>日轮有锯齿，电线忽粗忽细</td>
+<td>查看原始尺寸和最终显示尺寸</td>
+<td>采样、缩放滤镜、锐化</td>
+</tr>
+<tr>
+<td>车辆转弯很急或横着滑</td>
+<td>俯视跟踪轮心、后轴和车头朝向</td>
+<td>缓动、曲率、轴距与轮速</td>
+</tr>
+<tr>
+<td>一圈结束处顿一下</td>
+<td>把两轮编码进同一个文件</td>
+<td>重复末帧、缓冲、音频切点</td>
+</tr>
+<tr>
+<td>场景像玩具，材质像塑料</td>
+<td>锁定曝光先看白模，再用单灯看表面</td>
+<td>相机高度、尺度、倒角和接触阴影</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="troubleshooting-02"><h3><a href="#troubleshooting-02" aria-label="第 02 节的链接">02</a>从一处倒影开始</h3>
+<p>打开检测台的示例。第 50 帧与第 51 帧之间，停着的轿车前方出现明显跳暗。先放大两道白色反光，滑动中线，再把框移到旁边没有强高光的地面。</p>
+<div class="table" tabindex="0" role="region" aria-label="数据表，可左右滚动"><table>
+<thead>
+<tr>
+<th>选区</th>
+<th class="number">第 50 帧</th>
+<th class="number">第 51 帧</th>
+<th class="number">亮度变化</th>
+<th class="number">像素平均差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>倒影</td>
+<td class="number">111.14</td>
+<td class="number">99.55</td>
+<td class="number">−11.59</td>
+<td class="number">11.81</td>
+</tr>
+<tr>
+<td>旁边路面</td>
+<td class="number">90.08</td>
+<td class="number">90.23</td>
+<td class="number">+0.15</td>
+<td class="number">1.03</td>
+</tr>
+<tr>
+<td>列车</td>
+<td class="number">53.10</td>
+<td class="number">54.83</td>
+<td class="number">+1.74</td>
+<td class="number">16.31</td>
+</tr>
+<tr>
+<td>全图</td>
+<td class="number">69.97</td>
+<td class="number">69.76</td>
+<td class="number">−0.21</td>
+<td class="number">1.64</td>
+</tr>
+</tbody>
+</table></div>
+<p>上表来自一次桌面浏览器实测。画面为 960 × 540，原点在左上角。点击“倒影”“路面”“列车”可在同一时刻换区。三个框均为 87 × 60，左上角依次在 (541, 438)、(446, 438)、(453, 148)。全图数值来自缩小采样。浏览器的颜色转换和舍入会影响末位读数。</p>
+<p><strong>倒影。</strong> 亮度下降的幅度接近像素平均差，说明变化以整体变暗为主。相邻路面几乎没有变化，若只看全图平均值，很容易漏掉这次跳暗。</p>
+<p><strong>列车。</strong> 平均亮度只上升 1.74，像素平均差却有 16.31。固定的框中，车窗和车身相继经过，不同位置的明暗变化相互抵消。检查峰值前后几帧，观察亮带是否随物体移动，以及周围路面是否同步变亮。</p>
+<blockquote>
+<p>候选列表只按数值排队。要判定异常，仍需核对画面的动作、光源、遮挡和前后趋势。</p>
+</blockquote>
+</section>
+<section id="troubleshooting-03"><h3><a href="#troubleshooting-03" aria-label="第 03 节的链接">03</a>沿处理链向前追</h3>
+<ol>
+<li><strong>最终解码图。</strong> 暂停后两次定位到同一帧，查看画面是否相同。比较两个播放器或连续解码的帧，排除实时播放掉帧。</li>
+<li><strong>编码前显色图。</strong> 若显色图稳定，先查压缩、关键帧、缩放、色彩范围和输出格式。试编同一小段，逐次只改一项。</li>
+<li><strong>降噪前后。</strong> 核对细线两边是否出现呼吸状的涂抹。比较原始结果、同帧降噪和合成输出，检查辅助法线与反照率是否对应同一帧。</li>
+<li><strong>场景线性图。</strong> 若原始光照已经跳变，分别看灯组、直接镜面反射、阴影和环境贡献。检查曝光与动画曲线，确认灯具在快门覆盖期间也保持不变。</li>
+</ol>
+<p>线性值可以保留超过显示白点的能量。浏览器读数经过色彩映射和解码。分别在每一层看变化方向和发生时间，避免跨层直接比较绝对数字。</p>
+</section>
+<section id="troubleshooting-04"><h3><a href="#troubleshooting-04" aria-label="第 04 节的链接">04</a>灯光树、限幅与采样怎么选</h3>
+<p>在一组湿路试验中，固定相机、灯具、曝光、128 次采样与间接光限幅，只切换灯光树和直接光限幅。以下数据取自独立的两帧渲染试验，与网页示例的编码读数分开。</p>
+<div class="table" tabindex="0" role="region" aria-label="数据表，可左右滚动"><table>
+<thead>
+<tr>
+<th>灯光树</th>
+<th class="number">直接光限幅</th>
+<th>选区均值变化</th>
+<th>同时观察到的代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>开</td>
+<td class="number">28</td>
+<td>111.20 → 100.69</td>
+<td>亮纹有明显跳暗</td>
+</tr>
+<tr>
+<td>关</td>
+<td class="number">28</td>
+<td>142.06 → 142.08</td>
+<td>两帧接近，倒影整体变亮</td>
+</tr>
+<tr>
+<td>开</td>
+<td class="number">0</td>
+<td>192.56 → 190.95</td>
+<td>亮部抬高，需查路面细节是否压白</td>
+</tr>
+<tr>
+<td>关</td>
+<td class="number">12</td>
+<td>117.98 → 117.98</td>
+<td>这一对接近，需再查别的灯位和暗墙</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里直接光限幅设为 0 表示关闭该项限幅。灯光树影响光源的采样分配，限幅会改变强贡献的保留程度。两者的组合可能同时改变明暗关系、亮点形状和噪声分布。换场景后，表内数值只适合作为设计试验的参考。</p>
+<p>随机颗粒较多时，试着提高采样并更换种子。若增加采样后同一块反射仍按相近幅度跳变，继续检查光照估计、遮挡和显色。仅凭两帧无法锁定某个渲染器缺陷。</p>
+</section>
+<section id="troubleshooting-05"><h3><a href="#troubleshooting-05" aria-label="第 05 节的链接">05</a>只修影响最大的灯组</h3>
+<p>如果一组强光主导反光，而其他区域的层次已经满意，可以保留原照明并单独控制该组的高光响应。先在短段上估算额外渲染成本。</p>
+<ol>
+<li>同步输出两遍。第一遍保留原有灯光设置，第二遍放宽直接光限幅。保持动画、快门、相机、种子与采样相同，分别导出目标灯组。</li>
+<li>在线性空间中，从第一遍总光照减去该遍的目标灯组，得到剩余环境。若出现成片负值，核对通道含义、帧号和灯组是否重复。</li>
+<li>对剩余环境和第二遍的目标灯组分别处理，柔和压缩目标灯组的强高光后再相加，最后统一显色。直接镜面通道与灯组可能包含同一份贡献，合成前核对分解方式。</li>
+<li>同时比较亮度、亮纹面积、色偏、暗墙和移动光斑。单独处理灯组会改变光能分布，可能需要调整周边暗部。另选未参与调参的帧复核。</li>
+</ol>
+<p>时间有限时可先试单遍参数、发光面大小和分组增益。增大发光面会影响投影边缘与反射形状。静止背景复用或时间滤波适合条件明确的区域，遇到车辆、薄雾、反射和穿越边界的阴影，重点检查重影与接缝。</p>
+</section>
+<section id="troubleshooting-06"><h3><a href="#troubleshooting-06" aria-label="第 06 节的链接">06</a>高分辨率、降噪和细线</h3>
+<p>同画幅先等大观看，再检查原像素。4K 缩到 540p，宽高各缩小四倍，细碎变化可能被平均掉。若整片反光同时变暗，放大像素数量仍可能看见这一跳。比较时记录采样、降噪、快门、锐化和压缩条件。</p>
+<p>对日轮、细线和标牌，按原图、合成、缩放、编码的顺序检查。程序化边缘可以用像素覆盖率或平滑过渡。几何细线需要看子像素采样与运动模糊。试过采样再缩小后，别忘记检查细字有没有糊、线条有没有变粗。</p>
+<p>单帧降噪可能改善颗粒，也可能让相邻帧的细节重建不一致。切换降噪设备时，记录降噪器、辅助通道和精度，同时核对实际的渲染采样设置。</p>
+</section>
+<section id="troubleshooting-07"><h3><a href="#troubleshooting-07" aria-label="第 07 节的链接">07</a>动作、接缝与性能</h3>
+<p><strong>动作显硬。</strong> 暂时去掉镜头运动和复杂光影。按原速看重心、加减速与接触点，再用俯视或侧视检查轨迹。镜头切换前后若视线无处落脚，先对齐运动方向与注意力位置。</p>
+<p><strong>接缝显眼。</strong> 在同一个文件中播放两轮。如果跨界处仍然卡顿，先查末帧是否和下一轮首帧重复，再看速度、快门子帧、粒子和反射。若单独重开文件才卡，另查播放器缓冲与音频延迟。</p>
+<p><strong>计算异常慢。</strong> 分开计时场景更新、渲染、降噪、合成和写盘。记录显存峰值与实际设置。缩小分块、降低并行进程数或把后期移到另一阶段，都值得做一次短段对照。判断方案时同时看耗时、显存和图像质量。</p>
+</section>
+ <footer><a href="https://github.com/enginvactin-dotcom/afterrain-workbench/blob/main/guide/troubleshooting.md">阅读 Markdown 原文</a><a href="#qa">下一章　QA 手册　→</a></footer>
+ </div>
+</article>
+<article id="qa" aria-labelledby="qa-title">
+ <aside><div class="contents"><div class="part"><b>03</b><span>审片与交付</span></div><nav aria-label="QA 手册目录"><a href="#qa-01"><span>01</span>开始前锁定条件</a><a href="#qa-02"><span>02</span>用肉眼查构图和运动</a><a href="#qa-03"><span>03</span>框出疑似闪烁的区域</a><a href="#qa-04"><span>04</span>怎样读曲线和数字</a><a href="#qa-05"><span>05</span>怎样决定要不要修</a><a href="#qa-06"><span>06</span>验证循环和声音</a><a href="#qa-07"><span>07</span>交付前从头解码</a><a href="#qa-08"><span>08</span>留下一条能复现的记录</a></nav>
+ <a class="back" href="#top">↑　返回页首</a></div></aside>
+ <div class="body">
+ <header><p class="tag">03　/　QUALITY ASSURANCE</p><h2 id="qa-title">QA 手册</h2><p>审片时先按正常速度看一遍，记下视线被打断的时刻。在第二遍才打开曲线、标记和放大镜。下面各项可以按镜头选择，记录通过、待修或暂未验证。</p></header>
+ <section id="qa-01"><h3><a href="#qa-01" aria-label="第 01 节的链接">01</a>开始前锁定条件</h3>
+<ul>
+<li><strong>对象。</strong> 写下片段版本、编码前后阶段、时间基准、画幅、帧率、显色设置和声音版本。</li>
+<li><strong>场景。</strong> 标出主体、背景、可能造成遮挡的物体、明暗变化的预期时刻和有意保留的闪烁。</li>
+<li><strong>检查点。</strong> 各选一处静止中间调、细密纹理、细线、强反光和运动边缘。检查过一版后保存选区。</li>
+<li><strong>复查段。</strong> 留出一组不同于调参片段的帧，例如另一轮车灯扫过或没有列车经过的路面。</li>
+</ul>
+</section>
+<section id="qa-02"><h3><a href="#qa-02" aria-label="第 02 节的链接">02</a>用肉眼查构图和运动</h3>
+<div class="table" tabindex="0" role="region" aria-label="数据表，可左右滚动"><table>
+<thead>
+<tr>
+<th>观看方式</th>
+<th>重点观察</th>
+<th>记录什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原速、带声、按交付尺寸</td>
+<td>视线、节奏、空间感、声音方向</td>
+<td>第一次分神的时刻和原因</td>
+</tr>
+<tr>
+<td>原速、静音</td>
+<td>动作是否靠音效掩盖，远景是否一直冻结</td>
+<td>运动起止、速度和方向</td>
+</tr>
+<tr>
+<td>四分之一速度</td>
+<td>轮胎滑动、穿模、反光断裂、遮挡边界</td>
+<td>连续出现的帧段</td>
+</tr>
+<tr>
+<td>暂停、按原像素看</td>
+<td>锯齿、锐化白边、压缩块、过曝</td>
+<td>位置、范围和可复查的一对帧</td>
+</tr>
+</tbody>
+</table></div>
+<p>镜头移动时，把参考线叠到地面或建筑物上检查视差。若问题只出现在极度放大时，补记正常观看时是否可见。这会影响修正优先级。</p>
+</section>
+<section id="qa-03"><h3><a href="#qa-03" aria-label="第 03 节的链接">03</a>框出疑似闪烁的区域</h3>
+<ol>
+<li>打开一段视频，按实际帧率设置时间轴。A 显示前一帧，B 显示当前帧。两份版本并排时，先确认它们拍到同一时刻。</li>
+<li>用“框选”圈住目标，尽量避开会进出画面的边缘。点“放大对照”，滑过同一条亮纹。若镜头移动，检查固定选区是否仍指向同一物体。</li>
+<li>播放观察实时读数，暂停后做“逐帧扫描”。短时间内来不及解码的点会留下空缺。扫描后再核对已测数量与分析范围。</li>
+<li>点击曲线或候选帧，前后各看几帧。选附近同样大小的区域作参照，再看全图。保留这几次测量的选区和帧号。</li>
+<li>改动一项条件，按同一套步骤复查。连续帧中同时检查高光宽度、细节、反射形状和重影。</li>
+</ol>
+<blockquote>
+<p>一个 24 fps、6 秒的视频有 144 帧，编号 0 到 143。单片比较从第 1 帧开始，因此有 143 对相邻帧。首尾接缝另行检查。</p>
+</blockquote>
+</section>
+<section id="qa-04"><h3><a href="#qa-04" aria-label="第 04 节的链接">04</a>怎样读曲线和数字</h3>
+<p>浏览器从解码后的画面取样。单个像素的亮度估计为 <strong>0.2126 R + 0.7152 G + 0.0722 B</strong>，范围为 0 到 255。大选区先缩小到最长边 240 像素。数值会受显示变换、解码和重采样影响，无法直接推算灯具功率、场景线性能量或照度。</p>
+<div class="table" tabindex="0" role="region" aria-label="数据表，可左右滚动"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>怎么算</th>
+<th>适合回答的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>平均亮度</td>
+<td>选区内的亮度取平均</td>
+<td>这块地面整体多亮</td>
+</tr>
+<tr>
+<td>B − A</td>
+<td>两个平均值相减</td>
+<td>当前帧变亮还是变暗，或两版相差多少</td>
+</tr>
+<tr>
+<td>逐帧变化</td>
+<td>各视频本帧均值减上一帧均值</td>
+<td>哪一帧突然跳了一下</td>
+</tr>
+<tr>
+<td>像素平均差</td>
+<td>同位置亮度相减，取绝对值再平均</td>
+<td>纹理、边缘或位置是否在变</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>一个反例。</strong> 两个像素原来都是 100，下一帧分别变成 108 和 92。均值仍为 100，平均亮度变化是 0，像素平均差为 8。这种变化常见于边缘移动或细节重建。换到一块静止区域再判断。</p>
+<p>单片的 B − A 就是本次逐帧变化。双片的 B − A 衡量两个版本的差异，即使两版都很稳定，只要调色不同也可能长期偏离 0。切换到“逐帧变化”才能看到各自随时间的起伏。</p>
+</section>
+<section id="qa-05"><h3><a href="#qa-05" aria-label="第 05 节的链接">05</a>怎样决定要不要修</h3>
+<p>先看同一镜头中正常区间的变化幅度，再比较相似亮度、相近面积的可疑区域。检查峰值是孤立的一次、来回摆动，还是跟随物体缓慢移动。对于较长片段，可以同时记录典型变化、较大变化和极值各发生在哪里。</p>
+<ul>
+<li><strong>优先回查。</strong> 正常播放可见，固定表面突然成片跳暗，附近参照物没有同步变化，且无法从光源和遮挡解释。</li>
+<li><strong>结合动作复核。</strong> 高光沿车身移动，列车挡住阳光，转向灯按节奏开关。核对变化时刻与范围是否合理。</li>
+<li><strong>单独记下。</strong> 只在显著放大或低码率预览可见。保留证据，换目标显示尺寸和编码确认。</li>
+</ul>
+<p>峰值排名反映当前选区、曲线类型与已测范围。没有统一数值能直接判定所有镜头。改善一处时，留意另一处是否出现暗部损失、光斑变形或拖尾。</p>
+</section>
+<section id="qa-06"><h3><a href="#qa-06" aria-label="第 06 节的链接">06</a>验证循环和声音</h3>
+<ul>
+<li>比较末帧到首帧的变化与两侧普通步长。看运动方向、速度、灯光相位、雨雾与反射是否连贯。相邻帧正常运动时本就有差异。</li>
+<li>让同一段连续出现两次，听切点有没有瞬间静音、爆音、环境声突变或尾音截断。再回到目标播放器试单文件循环。</li>
+<li>逐一核对可见动作与声音事件。注意混音的峰值、左右方向、远近关系和播放音量。检查编码后的起点与末尾，留意音频延迟和填充。</li>
+</ul>
+</section>
+<section id="qa-07"><h3><a href="#qa-07" aria-label="第 07 节的链接">07</a>交付前从头解码</h3>
+<p>记录文件实际尺寸、显示比例、帧率、时间戳、总解码帧数、画面与声音时长、编码格式和色彩标记。检查意外黑帧、重复帧、丢失的过渡帧与不可解码区间。镜头内有意停顿、淡出或静音时，在验收单注明。</p>
+<p>固定帧率下可以用解码帧数除以帧率核对时长。可变帧率或长关键帧间隔会影响浏览器定位。需要精确对应原始帧时，按时间戳连续解码，或回到制作时的图像序列。</p>
+</section>
+<section id="qa-08"><h3><a href="#qa-08" aria-label="第 08 节的链接">08</a>留下一条能复现的记录</h3>
+<div class="table" tabindex="0" role="region" aria-label="数据表，可左右滚动"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>示例写法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>条件</td>
+<td>固定机位，24 fps，帧号从 0 开始，解码后检查</td>
+</tr>
+<tr>
+<td>现象</td>
+<td>第 50 到 51 帧，停车倒影突然变暗，正常播放能看见</td>
+</tr>
+<tr>
+<td>证据</td>
+<td>同尺寸选区，倒影变化 −11.59，旁边路面 +0.15</td>
+</tr>
+<tr>
+<td>推断</td>
+<td>差异集中在反光处，仍需对照编码前画面和灯组</td>
+</tr>
+<tr>
+<td>复查</td>
+<td>在未参与调整的另一段复测，并检查高光宽度和暗部</td>
+</tr>
+<tr>
+<td>结论</td>
+<td>分列已通过、待修、未验证，以及下一次要改的变量</td>
+</tr>
+</tbody>
+</table></div>
+<p>导出曲线数据和审片标记。封存时把工程、版本说明、依赖清单、调色所需的线性图、交付文件与校验值一起留好。先在独立位置验证恢复，再清理可重建的缓存。对外分享前检查文件名、路径、备注、画面与音轨的公开范围。</p>
+</section>
+ <footer><a href="https://github.com/enginvactin-dotcom/afterrain-workbench/blob/main/guide/qa.md">阅读 Markdown 原文</a><a href="#top">返回手册开头　→</a></footer>
+ </div>
+</article>
+</main>
+<footer class="end"><div class="wrap"><span>AFTER RAIN　/　经验手册</span><a href="https://enginvactin-dotcom.github.io/afterrain-workbench/">打开问题帧检测台　↗</a></div></footer>
+</body>
+</html>

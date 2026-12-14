@@ -25,7 +25,14 @@
 !/models/viaduct.glb
 !/models/pole.glb
 !/example/
-!/example/crossing.mp4
+!/example/reflection.mp4
+!/guide/
+!/guide/index.html
+!/guide/guide.css
+!/guide/README.md
+!/guide/workflow.md
+!/guide/troubleshooting.md
+!/guide/qa.md
 !/tools/
 !/tools/check.py
 !/tools/pack.py

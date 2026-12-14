@@ -1,17 +1,19 @@
 # 街景模型
 
-在解压后的工作台打开 **models.html**，拖动分界线对照白模与材质。拖动画面旋转，按住 Shift 拖动平移，滚轮或双指缩放，双击复位。可切换前视、侧视、俯视和法线模式。
+**[在线检查白模与材质](https://enginvactin-dotcom.github.io/afterrain-workbench/models.html)**　·　[文字经验手册](https://enginvactin-dotcom.github.io/afterrain-workbench/guide/)　·　[问题帧检测台](https://enginvactin-dotcom.github.io/afterrain-workbench/)
 
-| 模型 | XYZ 尺寸，单位为米 | 分件 | 三角面 | 包含的细节 |
-| --- | --- | ---: | ---: | --- |
-| [夜班出租车](taxi.glb) | 2.15 × 1.78 × 4.78 | 20 | 63,730 | 顶灯、车轮、后窗除雾线、灯组 |
-| [通勤电车头车](train.glb) | 3.12 × 4.09 × 18.64 | 14 | 34,936 | 驾驶室、座椅、吊环、转向架 |
-| [悬臂信号灯](signal.glb) | 3.03 × 5.40 × 0.69 | 4 | 4,028 | 支柱、遮光罩、独立镜片材质 |
-| [通学自行车](bicycle.glb) | 1.75 × 1.03 × 0.55 | 2 | 9,080 | 前篮、辐条、车架、挡泥板 |
-| [银灰轿车](sedan.glb) | 2.16 × 1.53 × 4.49 | 9 | 20,890 | 车灯、车窗、座舱、车轮 |
-| [配送厢式车](van.glb) | 1.99 × 1.84 × 4.06 | 11 | 9,746 | 高车厢、车门轨道、轮毂 |
-| [铆接钢铁路桥](viaduct.glb) | 75.00 × 6.63 × 6.15 | 7 | 43,662 | 梁、桥墩、检修走道、紧固件 |
-| [街边电线杆](pole.glb) | 2.11 × 10.40 × 0.51 | 4 | 9,520 | 线槽、引线、爬梯、紧固件 |
+打开模型检查页，拖动分界线对照白模与材质。拖动画面旋转，按住 Shift 拖动平移，滚轮或双指缩放，双击复位。可切换前视、侧视、俯视和法线模式。
+
+| 模型与文件 | XYZ 尺寸，单位为米 | 分件 | 三角面 | 包含的细节 | 在线预览 |
+| --- | --- | ---: | ---: | --- | --- |
+| [夜班出租车](taxi.glb) | 2.15 × 1.78 × 4.78 | 20 | 63,730 | 顶灯、车轮、后窗除雾线、灯组 | [检查](https://enginvactin-dotcom.github.io/afterrain-workbench/models.html#taxi) |
+| [通勤电车头车](train.glb) | 3.12 × 4.09 × 18.64 | 14 | 34,936 | 驾驶室、座椅、吊环、转向架 | [检查](https://enginvactin-dotcom.github.io/afterrain-workbench/models.html#train) |
+| [悬臂信号灯](signal.glb) | 3.03 × 5.40 × 0.69 | 4 | 4,028 | 支柱、遮光罩、独立镜片材质 | [检查](https://enginvactin-dotcom.github.io/afterrain-workbench/models.html#signal) |
+| [通学自行车](bicycle.glb) | 1.75 × 1.03 × 0.55 | 2 | 9,080 | 前篮、辐条、车架、挡泥板 | [检查](https://enginvactin-dotcom.github.io/afterrain-workbench/models.html#bicycle) |
+| [银灰轿车](sedan.glb) | 2.16 × 1.53 × 4.49 | 9 | 20,890 | 车灯、车窗、座舱、车轮 | [检查](https://enginvactin-dotcom.github.io/afterrain-workbench/models.html#sedan) |
+| [配送厢式车](van.glb) | 1.99 × 1.84 × 4.06 | 11 | 9,746 | 高车厢、车门轨道、轮毂 | [检查](https://enginvactin-dotcom.github.io/afterrain-workbench/models.html#van) |
+| [铆接钢铁路桥](viaduct.glb) | 75.00 × 6.63 × 6.15 | 7 | 43,662 | 梁、桥墩、检修走道、紧固件 | [检查](https://enginvactin-dotcom.github.io/afterrain-workbench/models.html#viaduct) |
+| [街边电线杆](pole.glb) | 2.11 × 10.40 × 0.51 | 4 | 9,520 | 线槽、引线、爬梯、紧固件 | [检查](https://enginvactin-dotcom.github.io/afterrain-workbench/models.html#pole) |
 
 ## 导入和检查
 

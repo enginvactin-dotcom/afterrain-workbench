@@ -4,20 +4,21 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark"><meta name="referrer" content="no-referrer">
-<title>影像对比台 · Afterrain</title>
-<link rel="icon" href="app/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="app/style.css">
-<script src="app/ui.js" defer></script><script src="app/compare.js" defer></script><script src="app/meter.js" defer></script>
+<title>问题帧检测 · Afterrain</title>
+<link rel="icon" href="app/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="app/style.css?v=2">
+<script src="app/ui.js?v=2" defer></script><script src="app/meter.js?v=2" defer></script><script src="app/compare.js?v=2" defer></script>
 </head>
 <body>
 <header class="mast">
   <div class="wrap">
     <a class="brand" href="#main"><img src="app/mark.svg" width="35" height="35" alt=""><b>影像对比台</b><span>AFTER RAIN</span></a>
     <nav aria-label="主要功能">
-      <a href="#main" aria-current="page"><i data-ico="wipe"></i>画面对比</a>
+      <a href="#main" aria-current="page"><i data-ico="wipe"></i>问题帧检测</a>
       <a href="models.html" target="_blank" rel="noopener" title="在新标签页检查模型，保留对比进度"><i data-ico="cube"></i>模型检查</a>
+      <a href="guide/index.html" target="_blank" rel="noopener"><i data-ico="book"></i>经验手册</a>
     </nav>
     <div class="tools">
-      <button class="fine" id="sample" title="重新打开 6 秒列车过桥演示"><i data-ico="play"></i>试看片段</button>
+      <button class="fine" id="sample" title="重新打开 6 秒停车倒影跳变示例"><i data-ico="play"></i>跳变示例</button>
       <button class="icon" id="keys" aria-label="使用说明和快捷键" title="快捷键与帮助（?）"><i data-ico="help"></i></button>
       <button class="secondary" id="notesOpen" aria-label="审片记录" title="查看标记与导出审片记录"><i data-ico="bookmark"></i><span>标记</span><b id="noteCount" hidden></b></button>
       <button class="primary" id="upload"><i data-ico="folder"></i>打开<span>文件</span></button>
@@ -29,12 +30,14 @@
     <div id="deck" class="deck">
       <div class="bar">
         <div class="modes" role="group" aria-label="画面对比方式">
-          <button data-mode="wipe" aria-pressed="true" title="左右拖动分界线"><i data-ico="wipe"></i>滑动</button>
+          <button data-mode="region" aria-pressed="true" title="在当前画面框选检测区域（R）"><i data-ico="region"></i>框选</button>
+          <button data-mode="wipe" aria-pressed="false" title="左右拖动分界线"><i data-ico="wipe"></i>滑动</button>
           <button data-mode="side" aria-pressed="false" title="并排查看两张完整画面"><i data-ico="side"></i>并排</button>
           <button data-mode="blend" aria-pressed="false" title="调整两幅画面的叠加比例"><i data-ico="blend"></i>叠加</button>
           <button data-mode="diff" aria-pressed="false" title="显示两边的差异，亮度放大 3 倍"><i data-ico="diff"></i>差异</button>
         </div>
         <div class="zoom">
+          <button id="regionView" class="fine" title="放大或退出选区（Z）"><i data-ico="mid"></i><span>看选区</span></button>
           <button class="icon" id="zoomOut" title="缩小" aria-label="缩小"><i data-ico="minus"></i></button>
           <button id="fit" class="mono" title="复位画面大小和位置">1×</button>
           <button class="icon" id="zoomIn" title="放大" aria-label="放大"><i data-ico="plus"></i></button>
@@ -44,8 +47,8 @@
       <div id="screen" class="screen" data-mode="wipe">
         <div id="empty">
           <div class="welcome">
-            <h1>把两份素材拖到这里</h1>
-            <p>图片、视频自由搭配，也可以分别选择</p>
+            <h1>将视频拖到这里</h1>
+            <p>一段视频查跳变，两份素材做对比</p>
           </div>
           <div class="targets">
             <label class="drop-slot"><input type="file" id="dropA" accept="image/jpeg,image/png,image/webp,image/avif,image/bmp,video/*" aria-label="选择素材 A">
@@ -53,10 +56,14 @@
             <label class="drop-slot"><input type="file" id="dropB" accept="image/jpeg,image/png,image/webp,image/avif,image/bmp,video/*" aria-label="选择素材 B">
               <b>B</b><strong>选择右侧素材</strong><small>点击或拖入</small><i data-ico="plus"></i></label>
           </div>
-          <button id="example"><i data-ico="pattern"></i>用测试图试试滑杆</button>
+          <div class="emptyOps"><button id="oneFile" class="secondary" hidden>检测这段视频</button><button id="example"><i data-ico="pattern"></i>用测试图试试滑杆</button></div>
         </div>
         <div id="feeds" aria-hidden="true"></div>
         <canvas id="image" width="960" height="540" aria-label="同步对照画面"></canvas>
+        <div id="region" hidden aria-label="当前检测区域" role="group" tabindex="0">
+          <i data-anchor="nw"></i><i data-anchor="ne"></i><i data-anchor="sw"></i><i data-anchor="se"></i>
+          <span id="rectTag" class="mono"></span>
+        </div>
         <button id="soloA" class="tag" title="单看 A，再点恢复对比"><b>A</b><span></span></button>
         <button id="soloB" class="tag" title="单看 B，再点恢复对比"><b>B</b><span></span></button>
         <div id="divider" role="slider" tabindex="0" aria-label="左右分界线" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-orientation="horizontal">
@@ -85,9 +92,11 @@
     </div>
     <aside aria-label="素材和检查点" class="sidebar">
       <div class="settings">
-        <div class="sidehead"><strong id="title">对比素材</strong><button id="swap" class="fine" title="互换画面和左右音源（X）"><i data-ico="switch"></i>互换</button></div>
-        <div id="slotA" class="slot"><b>A</b><select id="sourceA" aria-label="左侧素材 A"></select><i data-ico="down"></i></div>
+        <div class="sidehead"><strong id="title">检测素材</strong><span class="grow"></span>
+        <button class="fine" id="clear" hidden><i data-ico="x"></i>清空</button><button id="swap" class="fine" title="互换画面和左右音源（X）"><i data-ico="switch"></i>互换</button></div>
+        <div id="sourceRow"><div id="slotA" class="slot"><b>A</b><select id="sourceA" aria-label="左侧素材 A"></select><i data-ico="down"></i></div>
         <div id="slotB" class="slot"><b>B</b><select id="sourceB" aria-label="右侧素材 B"></select><i data-ico="down"></i></div>
+        </div>
         <div class="rangeinfo"><span id="range">等候打开素材</span><button id="adjust" class="fine" aria-expanded="false"><i data-ico="tune"></i>同步</button></div>
         <div id="sync" hidden>
           <div class="settingline"><label for="bias">B 偏移 / 帧</label><button id="biasDown" aria-label="B 退一帧">−</button><input type="number" id="bias" value="0" step="1"><button id="biasUp" aria-label="B 进一帧">＋</button><button id="resetBias">归零</button></div>
@@ -97,41 +106,92 @@
         </div>
       </div>
       <div class="inspect">
-        <div class="sidehead"><strong id="inspectTitle">怎样对比</strong><button class="fine" id="clear" hidden><i data-ico="x"></i>清空</button></div>
-        <div id="howto">
-          <p><b>01</b>将两个文件放到 A、B 区域。</p>
-          <p><b>02</b>拖动中线检查差异。点击 A 或 B 单看，再点回到对比。</p>
-          <p><b>03</b>暂停后用方向键逐帧切换。两段起点不同，可在同步面板校准。</p>
+        <div class="sidehead">
+          <strong id="inspectTitle">选区细节</strong>
+          <div class="scopeTools" id="scopeTools">
+            <button class="fine" id="areaReset" title="恢复初始选区"><i data-ico="reset"></i>复位</button>
+            <button class="fine" id="areaAll" title="测量整个画面">全图</button>
+          </div>
         </div>
-        <p id="hint" hidden></p>
-        <div id="parameters" hidden></div>
-        <div class="events" id="events"></div>
-        <button class="secondary" id="measure" hidden><i data-ico="graph"></i>框选区域检查亮度</button>
-        <button id="direction" class="secondary" hidden><i data-ico="rotate"></i>切换为上下滑动</button>
+        <div id="howto">
+          <p><b>01</b>打开一个视频，自动对比前后帧。也可以同时打开两份素材。</p>
+          <p><b>02</b>在画面上拖出矩形。两张细节图会同步更新，点击可放大对照。</p>
+          <p><b>03</b>点击曲线或候选帧定位，按方向键复查。用 B 添加标记。</p>
+        </div>
+        <div id="monitor" hidden>
+          <div id="lensPair">
+            <button class="lens" id="lensA" title="放大 A 的选区"><canvas id="cropA" width="320" height="212"></canvas><span><b>A</b><span id="lensTitleA"></span></span></button>
+            <button class="lens" id="lensB" title="放大 B 的选区"><canvas id="cropB" width="320" height="212"></canvas><span><b>B</b><span id="lensTitleB"></span></span></button>
+          </div>
+          <div class="scopeMeta"><span class="mono" id="areaSize"></span><button class="fine" id="expandArea"><i data-ico="full"></i>放大对照</button></div>
+          <div class="lightReadout">
+            <div class="sidehead"><strong>区域亮度</strong><span id="liveFlag">实时</span></div>
+            <div class="numbers">
+              <div><span id="meanLabelA">A</span><b id="meanA">—</b></div>
+              <div><span id="meanLabelB">B</span><b id="meanB">—</b></div>
+              <div><span id="meanDiffLabel">变化量</span><b id="meanDiff">—</b></div>
+            </div>
+            <div class="scopeMeta"><span>像素平均差 <output id="pixelDiff" class="mono"></output></span><span>0–255</span></div>
+          </div>
+          <div id="permit" hidden>
+            <p>本地网页需要你手动打开一次示例，才能读取像素。</p>
+            <label class="secondary">选择 example 文件夹中的 reflection.mp4<input type="file" accept="video/mp4" id="readSample"></label>
+          </div>
+          <div id="sampleAreas" hidden role="group" aria-label="切换示例选区">
+            <span>示例选区</span><button data-preset="0">倒影</button><button data-preset="1">路面</button><button data-preset="2">列车</button>
+          </div>
+          <p id="hint" hidden></p>
+        </div>
+      </div>
+      <div class="matches" id="matches" hidden>
+        <div class="sidehead"><strong>跳变候选帧</strong><small id="ranking"></small></div>
+        <div id="events" class="events"></div>
+        <button id="direction" class="secondary" hidden><i data-ico="rotate"></i>改为上下滑动</button>
       </div>
       <div class="tip" id="tip"><i data-ico="shield"></i><span>只在本机读取，素材不会上传。</span></div>
     </aside>
+    <section id="trend" class="trend" aria-label="局部变化曲线" hidden>
+      <div class="graphHeader">
+        <div class="graphModes" role="group" aria-label="曲线数据">
+          <button data-series="level" aria-pressed="true">亮度</button>
+          <button data-series="step" aria-pressed="false">逐帧变化</button>
+          <button data-series="mad" aria-pressed="false">像素差</button>
+        </div>
+        <span class="grow"></span>
+        <select id="windowLength" aria-label="扫描范围" title="以当前帧为中心的扫描范围">
+          <option value="24">24 帧</option><option value="48">48 帧</option>
+          <option value="144" selected>144 帧</option><option value="0">整段</option>
+        </select>
+        <button id="scan" class="fine"><i data-ico="graph"></i>逐帧扫描</button>
+        <button id="meterCSV" class="fine" title="导出选区曲线为 CSV" aria-label="导出 CSV"><i data-ico="download"></i><span>CSV</span></button>
+      </div>
+      <div class="graphArea">
+        <canvas id="plot" width="1000" height="112" role="slider" tabindex="0" aria-label="选区亮度曲线，点击定位或按左右键回看" aria-valuemin="1" aria-valuenow="1" aria-valuemax="143"></canvas>
+        <div id="readPoint" hidden></div>
+      </div>
+      <div class="graphFooter"><span id="graphLegend"></span><span id="scanState" role="status"></span></div>
+    </section>
   </section>
-  <footer><span><i data-ico="shield"></i> 本地处理　·　可离线使用</span><button id="instructions">使用方法与快捷键</button><span class="version">v1.0</span></footer>
+  <footer><span><i data-ico="shield"></i> 本地处理　·　可离线使用</span><button id="instructions">使用方法与快捷键</button><span class="version">v2.0</span></footer>
 </main>
-<div id="drop" hidden><span>将素材拖到 A 或 B 一侧</span></div>
+<div id="drop" hidden><span>松开打开 · 一个视频查跳变，两份素材做对比</span></div>
 <dialog id="importDialog">
-  <div class="dialoghead"><h2>对比自己的素材</h2><button data-close aria-label="关闭"><i data-ico="x"></i></button></div>
-  <p>选择两张图片、两个视频，或用一张静帧对照视频。素材只在你的设备上读取。</p>
+  <div class="dialoghead"><h2>打开本地素材</h2><button data-close aria-label="关闭"><i data-ico="x"></i></button></div>
+  <p>只选一段视频，检查前后帧。选两份文件，比较两个版本。图片和视频可以混用。</p>
   <div id="picks"></div>
+  <label class="fileChooser">同时选择两份文件<input type="file" multiple id="multiPick" accept="image/jpeg,image/png,image/avif,image/bmp,image/webp,video/*"></label>
   <p id="pickStatus" aria-live="polite">文件只在当前浏览器中读取。刷新后需要重新选择。</p>
   <div class="dialogfoot"><button class="secondary" data-close>取消</button><button id="useFiles" class="primary">开始对比</button></div>
 </dialog>
 <dialog id="help">
-  <div class="dialoghead"><h2>怎样看对比</h2><button data-close aria-label="关闭"><i data-ico="x"></i></button></div>
-  <p>打开两份文件，拖动画面中线。两边共用时间轴，放大后在画面上拖动平移。单看时，再点同一个标签即可回到对比。</p>
-  <p>内置演示仅有一段 6 秒的静音视频。它把同步的白模和成片放在同一个画面内，滑杆两边始终对应同一帧。点右上角“打开”换成自己的文件。</p>
+  <div class="dialoghead"><h2>找出变化最大的几帧</h2><button data-close aria-label="关闭"><i data-ico="x"></i></button></div>
+  <p>打开一段视频，A 显示前帧，B 显示当前帧。打开两份素材时，A 和 B 按共同时间对齐。按素材实际帧率调整“同步”，帧号从 0 开始。</p>
+  <p>选择“框选”，在主画面拖出矩形。拖动框内可移动，拖角点可缩放。点击“放大对照”检查细节，再点“看全景”返回。双击画面复位视角。</p>
+  <p>播放时读数随画面更新。逐帧扫描可补齐漏过的时间点。亮度表示选区 RGB 的加权均值，范围 0–255，无法直接换算成照度。像素差是同位置像素亮度差的绝对值再取平均。</p>
+  <p>点击候选帧或曲线可直接回看。结合相邻帧判断车流、转向灯、遮挡和压缩造成的变化。内置片段取自带有明显倒影闪烁的 6 秒试片。</p>
   <div id="keylist"></div>
-  <p>帧号从 0 开始。导入视频时，请在同步面板选择实际帧率。若素材帧率不同，会按共同的播放时间取样。视频跳帧受浏览器解码能力影响，判断细节时请暂停逐帧看。</p>
-  <p>同时拖入两个文件可替换两边。只拖入一个文件时，按落点替换 A 或 B。按住 Ctrl 并滚动可缩放，放大后拖动平移。</p>
-  <p>在同步面板中设定 B 的帧偏移。差异视图将显示差异放大 3 倍，适合查找变化位置。色彩显示受浏览器、缩放和屏幕影响，数值判断请回到原文件。</p>
-  <p>打开自己的视频后，点击“框选区域检查亮度”，在静止的细节上画一个矩形。曲线显示相邻时间点的平均亮度变化。运动、曝光或压缩同样会造成变化。内置演示在本地以文件路径打开，无法跨浏览器安全读取像素，所以此功能仅用于你主动打开的素材。</p>
-  <p>点击标记保存当前时间、文件名和意见。关闭页面之前，可将记录导出为 Markdown 文本。清空素材也会清空标记。</p>
+  <p>帧率不同的视频按共同时间取样。可变帧率和浏览器解码能力会影响定位。“同步”里的正偏移会让 B 读取稍晚的画面。</p>
+  <p>标记会记录选区、素材名、位置和备注。清空或关闭前，请导出需要保留的记录。文件只在浏览器内处理。</p>
 </dialog>
 <dialog id="notes">
   <div class="dialoghead"><h2>审片标记</h2><button data-close aria-label="关闭"><i data-ico="x"></i></button></div>
@@ -139,23 +199,6 @@
   <form id="noteForm"><textarea id="comment" rows="3" placeholder="这里有什么问题？记录区域、预期和复查办法。" maxlength="2400" aria-label="标记内容"></textarea>
   <div class="dialogfoot"><button class="secondary" type="button" id="export">导出记录</button><button type="submit" id="saveNote" class="primary">添加标记</button></div></form>
   <div id="noteList"></div><p id="noteHint">标记在当前页面有效，关闭页面前请导出 Markdown。</p>
-</dialog>
-<dialog id="meter">
-  <div class="dialoghead"><h2>检查局部亮度</h2><button data-close aria-label="关闭"><i data-ico="x"></i></button></div>
-  <p>在静止的细节上拖出选区。A、B 按相同的画面比例取样，开始前请确认帧率和对齐位置。</p>
-  <div class="meterTop">
-    <label>框选参考 <select id="meterRef" aria-label="参考素材"><option value="0">A</option><option value="1" selected>B</option></select></label>
-    <label>窗口 <select id="meterCount" aria-label="取样帧数"><option>12</option><option selected>24</option><option>48</option><option>96</option></select> 帧</label>
-    <button id="meterFull" class="fine">框选全画面</button>
-  </div>
-  <canvas id="meterPreview" aria-label="选择要测量的区域，按方向键移动，按加减键调整大小" tabindex="0"></canvas>
-  <div class="meterTop"><small id="meterHint" role="status"></small><button class="primary" id="meterStart">测量</button></div>
-  <div id="meterResult" hidden>
-    <div id="meterLegend"><span id="meterA"></span><span id="meterB"></span></div>
-    <canvas id="meterPlot" width="1080" height="208" role="slider" tabindex="0" aria-label="亮度曲线，点击或用方向键定位"></canvas>
-    <div class="meterTop"><span id="meterAt"></span><button class="fine" id="meterCSV"><i data-ico="download"></i>导出 CSV</button><button class="secondary" id="meterGo">回看这一帧</button></div>
-  </div>
-  <p>数值是浏览器显示的 RGB 加权亮度，范围 0–255。曲线显示每帧相对前一帧的变化量，运动、曝光和压缩都会影响读数。</p>
 </dialog>
 <div id="toast" hidden role="status"></div>
 </body></html>
