@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; img-src 'self' blob: data:; connect-src https://enginvactin-dotcom.github.io/afterrain-workbench/example/reflection.mp4; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark"><meta name="referrer" content="no-referrer">
 <title>问题帧检测 · Afterrain</title>
-<link rel="icon" href="app/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="app/style.css?v=2">
-<script src="app/ui.js?v=2" defer></script><script src="app/meter.js?v=2" defer></script><script src="app/compare.js?v=2" defer></script>
+<link rel="icon" href="app/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="app/style.css?v=2.1">
+<script src="app/ui.js?v=2" defer></script><script src="app/meter.js?v=2" defer></script><script src="app/compare.js?v=2.1" defer></script>
 </head>
 <body>
 <header class="mast">
@@ -26,6 +26,11 @@
   </div>
 </header>
 <main class="wrap main blank" id="main">
+  <div id="sampleProgress" hidden>
+    <span>加载 6 秒示例</span><progress id="sampleMeter" max="1" value="0" aria-label="示例加载进度"></progress>
+    <b id="samplePercent" class="mono">0%</b><small>也可以直接打开自己的素材</small>
+    <button class="fine" id="sampleStop">取消加载</button>
+  </div>
   <section class="workspace">
     <div id="deck" class="deck">
       <div class="bar">
@@ -172,7 +177,7 @@
       <div class="graphFooter"><span id="graphLegend"></span><span id="scanState" role="status"></span></div>
     </section>
   </section>
-  <footer><span><i data-ico="shield"></i> 本地处理　·　可离线使用</span><button id="instructions">使用方法与快捷键</button><span class="version">v2.0</span></footer>
+  <footer><span><i data-ico="shield"></i> 本地处理　·　可离线使用</span><button id="instructions">使用方法与快捷键</button><span class="version">v2.1</span></footer>
 </main>
 <div id="drop" hidden><span>松开打开 · 一个视频查跳变，两份素材做对比</span></div>
 <dialog id="importDialog">

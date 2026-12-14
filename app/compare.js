@@ -455,6 +455,7 @@ function showSync(open){
 }
 async function configure(a,b,at,opt={}){
   if(!sources[a]||!sources[b])return;
+  cancelExample();
   const priorArea=opt.keep?inspection.save():null;
   stop();++seekID;const id=++serial;
   destroy();state(true);showWait(true);$('trouble').hidden=true;
@@ -490,13 +491,67 @@ async function configure(a,b,at,opt={}){
     }else fault(err.message)
   }
 }
-function showSample(){
-  if(loading)return;
-  if(playing)stop();
+let sampleJob=null;
+function cancelExample(){
+  if(!sampleJob)return;
+  const old=sampleJob;sampleJob=null;old.abort();
+  $('sampleProgress').hidden=true;$('sample').disabled=false
+}
+$('sampleStop').onclick=cancelExample;
+// The hosted sample has one fixed, anonymous GET. Its Blob is shared by both
+// preview decoders and the scanner. No user-supplied path can reach this request.
+async function downloadExample(signal){
+  const response=await fetch(sampleURL,{method:'GET',mode:'same-origin',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const size=5031031,bytes=new Uint8Array(size);
+  const update=n=>{
+    if(signal.aborted)return;
+    $('sampleMeter').value=n/size;
+    $('samplePercent').textContent=Math.floor(n*100/size)+'%'
+  };
+  let count=0;
+  if(response.body?.getReader){
+    const stream=response.body.getReader();
+    while(true){
+      const chunk=await stream.read();
+      if(chunk.done)break;
+      if(count+chunk.value.byteLength>size)throw Error('Size');
+      bytes.set(chunk.value,count);count+=chunk.value.byteLength;update(count)
+    }
+  }else{
+    const raw=await response.arrayBuffer();bytes.set(new Uint8Array(raw));count=raw.byteLength;update(count)
+  }
+  if(signal.aborted||count!==size)throw Error('Incomplete');
+  const sha=await crypto.subtle.digest('SHA-256',bytes);
+  if(Array.from(new Uint8Array(sha),v=>v.toString(16).padStart(2,'0')).join('')!=='7ae39b6a5b418a888290b789095827e333347d2c66e2ce7a8c4d5d44a7837af9')throw Error('Digest');
+  return new Blob([bytes],{type:'video/mp4'})
+}
+async function showSample(){
+  if(loading||sampleJob)return;
+  if(playing||startWanted)toggle();
+  const hosted=location.protocol==='https:'&&location.host==='enginvactin-dotcom.github.io'&&
+    new URL(sampleURL,location.href).pathname==='/afterrain-workbench/example/reflection.mp4';
+  if(hosted&&!sources.preview?.local){
+    const job=sampleJob=new AbortController();
+    $('sampleMeter').value=0;$('samplePercent').textContent='0%';
+    $('sampleProgress').hidden=false;$('sample').disabled=true;
+    const timer=setTimeout(()=>job.abort(),120000);
+    try{
+      const data=await downloadExample(job.signal);
+      if(sampleJob!==job||job.signal.aborted)return;
+      registerExample();sources.preview={...sources.preview,file:URL.createObjectURL(data),local:true}
+    }catch{
+      if(sampleJob===job)notifyUser('示例未加载完成，可重试“跳变示例”或选择本地素材。');
+      return
+    }finally{
+      clearTimeout(timer);if(sampleJob===job)cancelExample()
+    }
+  }
   registerExample();pendingFiles=[null,null];muted=true;
   void configure('preview','preview',51)
 }
 $('sample').onclick=showSample;
+window.addEventListener('pagehide',cancelExample);
 function applyBias(n){
   if(!ready||videoCount()!==2||adjacent())return;
   const target=Math.round(Number(n)),save=[lo,hi,bias];
@@ -632,6 +687,7 @@ function emptyFields(){
 }
 async function commitFiles(files){
   if(loading)return;
+  cancelExample();
   const news=[],ticket=++importID,dialog=$('importDialog');
   const modal=dialog.open;
   loading=true;displayPicks();
@@ -674,6 +730,7 @@ async function commitFiles(files){
 }
 function pick(files=[],focus=-1){
   if(loading||oneDialog()||isFull())return;
+  cancelExample();
   if(playing)toggle();
   replaceSide=adjacent()&&focus===0?-1:focus;
   if(isOpen()||files.some(Boolean))pendingFiles=[files[0]||null,files[1]||null];
@@ -724,6 +781,7 @@ $('importDialog').addEventListener('close',()=>{
 });
 function initial(files){
   if(loading)return;
+  cancelExample();
   replaceSide=-1;
   for(let i=0;i<2;i++)if(files[i])pendingFiles[i]=files[i];
   emptyFields();
@@ -763,7 +821,7 @@ document.addEventListener('drop',e=>{
 });
 function clearAll(){
   if(notes.length&&!confirm('清空后会移除素材和全部标记。未导出的标记会丢失。确定清空吗？'))return;
-  importID++;serial++;seekID++;loading=false;stop();destroy();
+  cancelExample();importID++;serial++;seekID++;loading=false;stop();destroy();
   notes.length=0;listNotes();pendingFiles=[null,null];
   for(const [key,s] of Object.entries(sources)){if(isLocal(s))URL.revokeObjectURL(s.file);delete sources[key]}
   bias=0;frame=lo=hi=0;fps=24;muted=loop=true;speed=1;drag=null;magnify=false;replaceSide=-1;
