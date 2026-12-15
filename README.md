@@ -4,6 +4,10 @@
 
 **[打开检测台](https://enginvactin-dotcom.github.io/afterrain-workbench/)**　·　[直接导入自己的素材](https://enginvactin-dotcom.github.io/afterrain-workbench/#blank)　·　[模型检查](https://enginvactin-dotcom.github.io/afterrain-workbench/models.html)　·　[阅读经验手册](https://enginvactin-dotcom.github.io/afterrain-workbench/guide/)　·　[下载 ZIP](https://github.com/enginvactin-dotcom/afterrain-workbench/archive/refs/heads/main.zip)
 
+**经验手册第四章　[实时三维网页](https://enginvactin-dotcom.github.io/afterrain-workbench/guide/#realtime)**　·　[Markdown 原文](guide/realtime.md)　·　[独立体验雨后街景](https://enginvactin-dotcom.github.io/afterrain-workbench/street/)
+
+从 Blender 场景到可交互的 Three.js 网页，跟着一条可复查的路线检查相机、材质、运动与声音。附[卡顿排查实例](https://enginvactin-dotcom.github.io/afterrain-workbench/guide/#realtime-06)和[验收记录表](https://enginvactin-dotcom.github.io/afterrain-workbench/guide/#realtime-08)。
+
 ## 先试一次倒影检测
 
 1. 打开检测台，示例读完会停在 **第 51 帧**。A 为前一帧，B 为当前帧。看右侧两张放大图，或按 **Z** 拖动分界线检查倒影。
@@ -59,11 +63,11 @@
 - 在线示例从固定地址读取一个 MP4，进度条旁可取消。点击“打开文件”也会停止加载示例。空白入口跳过示例。页面在当前浏览器内读取所选素材，没有上传接口、统计脚本或外部字体。清空、刷新或关闭前请导出需要保留的标记。Markdown 包含文件名和备注，对外分享前请检查。CSV 只含列名和数值。
 - 当前下载包附一段 6 秒无声试片，960 × 540、24 fps、144 帧，供测量倒影跳变使用。
 - [8 个街景白模及材质参数](https://github.com/enginvactin-dotcom/afterrain-workbench/tree/main/models) 为独立静态 GLB。模型检查页使用 WebGL 2，可滑动查看白模和材质。网页离线缓存只含同一组模型的压缩副本。
-- [制作流程、纠错与 QA 手册](https://github.com/enginvactin-dotcom/afterrain-workbench/tree/main/guide) 提供 Markdown 与可打印的排版阅读页。
+- [制作流程、纠错、QA 与实时三维网页手册](https://github.com/enginvactin-dotcom/afterrain-workbench/tree/main/guide) 提供 Markdown 与可打印的排版阅读页。
 - 本仓库公开供浏览和下载。未附额外的开源、商用或再分发许可。
 
 ## 核验下载包
 
-正常使用工作台无需 Python。要核对原始下载内容，在**刚解压的目录**中运行 `python -B tools/check.py`，需要 Python 3.9 以上版本，无第三方依赖。它会检查文件清单、SHA-256、演示片段轨道与时长、模型结构和离线预览副本。额外文件也会被列出。
+正常使用工作台无需 Python。要核对原始下载内容，在**刚解压的目录**中运行 `python -B tools/check.py`，需要 Python 3.9 以上版本，无第三方依赖。它会检查文件清单、SHA-256、检测台示例片段的轨道与时长、模型结构和离线预览副本。手册和独立街景的文件也纳入校验。额外文件会被列出。
 
 `python -B tools/pack.py` 可从 `models` 下的八个文件重新生成网页模型缓存。不同压缩库版本可能生成不同的压缩字节。修改源码后，维护者可用 `python -B tools/check.py --write-sums` 在结构检查通过后更新校验清单。验证下载时无需重建缓存或重写校验清单。

@@ -18,9 +18,17 @@ TEXT = ('.gitattributes', '.gitignore', 'README.md', 'index.html', 'models.html'
         'app/mark.svg', 'app/style.css', 'app/ui.js', 'app/compare.js', 'app/meter.js',
         'app/viewer.js', 'app/models.css', 'app/models.js', 'models/catalog.json',
         'guide/README.md', 'guide/index.html', 'guide/guide.css',
-        'guide/workflow.md', 'guide/troubleshooting.md', 'guide/qa.md',
+        'guide/workflow.md', 'guide/troubleshooting.md', 'guide/qa.md', 'guide/realtime.md',
         'models/README.md', 'tools/check.py', 'tools/pack.py')
-FILES = sorted((*TEXT, DEMO, *('models/' + i + '.glb' for i in MODELS)))
+STREET_MODULES = ('app', 'assets', 'blocks', 'controls', 'garden', 'music', 'neighborhood',
+                  'pacing', 'plates', 'render', 'route', 'sound', 'time', 'traffic',
+                  'viaduct', 'view', 'visibility')
+STREET_TEXT = ('street/.gitattributes', 'street/index.html', 'street/credits.txt',
+               'street/demo/index.html', 'street/src/ui.css', 'street/vendor/LICENSE',
+               'street/vendor/three.core.js', 'street/vendor/three.module.js',
+               *('street/src/' + name + '.js' for name in STREET_MODULES))
+FILES = sorted((*TEXT, *STREET_TEXT, DEMO, *('models/' + i + '.glb' for i in MODELS),
+                'street/cover.jpg', 'street/demo/afterrain.mp4'))
 
 
 def require(condition, message):
@@ -148,27 +156,48 @@ def verify_cache(files):
         verify_glb(raw, m)
 
 
+def street_data():
+    """Read only the inline JSON. Never accept a whole directory of unlisted files."""
+    entry = ROOT / 'street/index.html'
+    require(entry.is_file() and entry.resolve() == entry, 'Missing or redirected street entry')
+    _, marker, tail = entry.read_text('utf-8').partition('const manifest=')
+    require(marker, 'Street manifest missing')
+    manifest, _ = json.JSONDecoder().raw_decode(tail)
+    require(isinstance(manifest, dict) and len(manifest) == 76, 'Unexpected street manifest')
+    entries = {}
+    for name, packed, size in manifest.values():
+        require(re.fullmatch(r'data/[0-9a-f]{20}\.bin', name) and packed in (0, 1)
+                and isinstance(size, int) and size > 0, 'Invalid street resource')
+        entries['street/' + name] = size
+    require(len(entries) == len(manifest), 'Duplicate street resource')
+    return entries
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--write-sums', action='store_true', help='Regenerate checksums after checking the file list and binary formats')
     opt = parser.parse_args()
     paths = {p.relative_to(ROOT).as_posix() for p in ROOT.rglob('*') if p.is_file() and
              not set(p.relative_to(ROOT).parts).intersection({'.git', '__pycache__'})}
-    extras = paths - set(FILES) - {SUMS}
+    resources = street_data()
+    expected = sorted([*FILES, *resources])
+    extras = paths - set(expected) - {SUMS}
     require(not extras, 'Unexpected files: ' + str(sorted(extras)))
     files = {}
-    for name in FILES:
+    for name in expected:
         path = ROOT / name
         require(path.is_file() and not path.is_symlink() and path.resolve() == path, 'Missing file or symlink: ' + name)
         files[name] = path.read_bytes()
-        if name in TEXT:
+        if name in resources:
+            require(len(files[name]) == resources[name], 'Wrong street resource size: ' + name)
+        if name in TEXT or name in STREET_TEXT:
             text = files[name].decode('utf-8')
             require('\0' not in text and '\r' not in text, 'Use UTF-8 and LF for ' + name)
             if name != 'app/models.js':
                 require(not re.search(r'[A-Za-z0-9+/]{240,}', text), 'Unexpected embedded data in ' + name)
     verify_excerpt(files[DEMO])
     verify_cache(files)
-    sums = ''.join(sha(files[f]) + '  ' + f + '\n' for f in FILES).encode('ascii')
+    sums = ''.join(sha(files[f]) + '  ' + f + '\n' for f in expected).encode('ascii')
     dest = ROOT / SUMS
     require(not dest.is_symlink(), 'Checksum path is a symlink')
     if opt.write_sums:
