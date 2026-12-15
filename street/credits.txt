@@ -1,0 +1,8 @@
+雨上がり、18時40分
+Three.js r187 · MIT · vendor/LICENSE
+Music 水たまりの空 · original score. Individual notes by Versilian Studios, VSCO 2 CE and VCSL, CC0.
+Surface materials by Poly Haven, CC0.
+Rail Joint sound OER HiSE — Cassiopeia sweet · Public domain, released by author · https://commons.wikimedia.org/wiki/File:Rail_Joint_sound_OER_HiSE.ogg
+OER 4000 sound — Cassiopeia sweet · Public domain, released by author · https://commons.wikimedia.org/wiki/File:OER_4000_sound.ogg
+Rain — ジダネ · Public domain, released by author · https://commons.wikimedia.org/wiki/File:Rain.ogg
+Trains through a railwa — ezwa · Public domain, released by author · https://commons.wikimedia.org/wiki/File:Trains_through_a_railwa.ogg

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN" data-phase="loading">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#151d20">
+<title>雨上がり、18時40分 · 桜川一丁目</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23192023'/%3E%3Ccircle cx='20' cy='18' r='10' fill='%23ffc986'/%3E%3Cpath d='M4 21H36M7 25H33M12 29H28' stroke='%23192023' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://enginvactin-dotcom.github.io/afterrain-workbench/street/">
+<meta name="description" content="雨后的街口，黄昏的电车。换一个角度，听雨，等两列电车在夕阳前交会。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="雨上がり、18時40分 · 桜川一丁目">
+<meta property="og:description" content="雨后的街口，黄昏的电车。换一个角度，听雨，等两列电车在夕阳前交会。">
+<meta property="og:image" content="https://enginvactin-dotcom.github.io/afterrain-workbench/street/cover.jpg">
+<meta property="og:image:width" content="1600"><meta property="og:image:height" content="900">
+<meta property="og:url" content="https://enginvactin-dotcom.github.io/afterrain-workbench/street/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://enginvactin-dotcom.github.io/afterrain-workbench/street/cover.jpg">
+<link rel="stylesheet" href="./src/ui.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg"><defs>
+  <symbol id="mark" viewBox="0 0 48 48">
+    <path d="M8 26a16 16 0 1 1 32 0H8Z" fill="currentColor" stroke="none"/>
+    <path d="M3 29h42m-38 4h34m-28 4h22m-17 4h12" stroke-width="1.8" fill="none"/>
+  </symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4.8a.9.9 0 0 1 1.35-.78l12 7.2a.9.9 0 0 1 0 1.56l-12 7.2A.9.9 0 0 1 7 19.2z" stroke="none" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><rect x="5.7" y="4" width="4.1" height="16" rx="1.3" fill="currentColor" stroke="none"/><rect x="14.2" y="4" width="4.1" height="16" rx="1.3" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9.5l5 5m-5 0 5-5"/></symbol>
+  <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15.6 8.8a4.8 4.8 0 0 1 0 6.4m2.7-9.1a8.5 8.5 0 0 1 0 11.8"/></symbol>
+  <symbol id="notes" viewBox="0 0 24 24"><path fill="none" d="M8.7 17.4V6.6L20 4v10.9M8.7 10 20 7.4"/><ellipse cx="5.9" cy="18" rx="2.9" ry="2.3" transform="rotate(-16 5.9 18)"/><ellipse cx="17.2" cy="15.4" rx="2.9" ry="2.3" transform="rotate(-16 17.2 15.4)"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+  <symbol id="contract" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></symbol>
+  <symbol id="prefs" viewBox="0 0 24 24"><path d="M4 8h7m5 0h4M4 16h3m5 0h8"/><circle cx="13.5" cy="8" r="2.5"/><circle cx="9.5" cy="16" r="2.5"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><path d="M3 17h18m-15 3h12M6 14a6 6 0 0 1 12 0M12 2v3M4.2 5.3l2 2M1.5 11l1.8.5M19.8 5.3l-2 2m4.7 3.7-1.8.5"/></symbol>
+  <symbol id="rain" viewBox="0 0 24 24"><path d="M6 14.5a4 4 0 0 1-.1-8A6.2 6.2 0 0 1 17.6 8a3.4 3.4 0 1 1 .3 6.7M9.2 13.7 7 19m6.3-5-2.7 6.6m6.1-3.4-1.4 3.4"/></symbol>
+  <symbol id="loop" viewBox="0 0 24 24"><path d="M3.4 11V9a3 3 0 0 1 3-3H20l-3.2-3.2M20 6l-3.2 3.2M20.6 13v2a3 3 0 0 1-3 3H4l3.2-3.2M4 18l3.2 3.2"/></symbol>
+  <symbol id="hand" viewBox="0 0 24 24"><path d="M6 11V6a1.65 1.65 0 1 1 3.3 0v4.4-6.7a1.65 1.65 0 1 1 3.3 0v6-4.6a1.65 1.65 0 0 1 3.3 0V11 7.4a1.65 1.65 0 1 1 3.3 0v7a7 7 0 0 1-7 7h-.4a7.1 7.1 0 0 1-5.5-2.6L2.5 14a1.9 1.9 0 0 1 2.8-2.5L7 13"/></symbol>
+  <symbol id="train" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="3.2"/><path d="M5 7h14M5 12h14M9 18l-3 3m9-3 3 3M9 4h6"/><path d="M8.8 15h.1m6.2 0h.1" stroke-width="2.2"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M4 9a8.4 8.4 0 1 1 1.1 8m-1.2-13V9H9"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="left" viewBox="0 0 24 24"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</defs></svg>
+<main id="stage">
+  <canvas aria-label="桜川一丁目实时三维街景。拖动环顾，滚轮调焦，方向键移动，双击复位。" tabindex="0"></canvas>
+  <div id="shade" aria-hidden="true"></div>
+  <div id="curtain" aria-hidden="true"></div>
+</main>
+
+<header id="hud">
+  <div class="title">
+    <svg class="crest" aria-hidden="true"><use href="#mark"/></svg>
+    <div><h1 lang="ja">雨上がり、18時40分</h1>
+    <div class="sub"><span lang="ja">桜川一丁目</span><i></i><span id="focal">60.9 mm</span></div></div>
+  </div>
+  <div class="tools">
+    <div id="mixbar" class="glass" role="group" aria-label="声音">
+      <button id="audio" data-switch="audio" aria-label="开启环境声" aria-pressed="false" aria-keyshortcuts="M"><svg aria-hidden="true"><use href="#mute"/></svg><span>环境声</span></button>
+      <i aria-hidden="true"></i>
+      <button id="bgm" data-switch="bgm" aria-label="开启背景音乐" aria-pressed="false" aria-keyshortcuts="N"><svg aria-hidden="true"><use href="#notes"/></svg><span>BGM</span></button>
+      <button id="mixOpen" aria-label="调节音量" aria-expanded="false" aria-controls="mixer" aria-keyshortcuts="V" data-hint="调节音量  V"><svg aria-hidden="true"><use href="#down"/></svg></button>
+    </div>
+    <aside id="mixer" aria-label="音量" class="glass" hidden>
+      <div class="mixRow">
+        <button data-switch="audio" aria-label="开启环境声" aria-pressed="false"><svg aria-hidden="true"><use href="#mute"/></svg><span>环境声</span></button>
+        <input id="audioVolume" aria-label="环境声音量" type="range" min="0" max="100" step="1" value="80">
+        <output id="audioLevel" for="audioVolume" aria-live="off">80%</output>
+      </div>
+      <div class="mixRow">
+        <button data-switch="bgm" aria-label="开启背景音乐" aria-pressed="false"><svg aria-hidden="true"><use href="#notes"/></svg><span>BGM</span></button>
+        <input id="bgmVolume" aria-label="BGM 音量" type="range" min="0" max="100" step="1" value="80" aria-describedby="songTitle">
+        <output id="bgmLevel" for="bgmVolume" aria-live="off">80%</output>
+      </div>
+      <div class="song">
+        <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 9v2m4-6v10m4-13v16m4-11v6m4-4v2"/></svg>
+        <span id="songTitle" lang="ja"></span>
+        <span class="songClock"><span id="songTime">0:00</span><i>/</i><span id="songDuration"></span></span>
+      </div>
+    </aside>
+    <button id="settings" class="glass tool" aria-expanded="false" aria-controls="panel" aria-label="画质、车流和操作" data-hint="画质、车流和操作  ?"><svg><use href="#prefs"/></svg></button>
+    <button id="full" class="glass tool" aria-label="进入全屏" data-hint="全屏  F"><svg><use href="#expand"/></svg></button>
+  </div>
+</header>
+<div id="control">
+  <nav class="glass dock" aria-label="街景控制">
+    <div class="transport"><button id="toggle" class="round" data-hint="暂停  空格" aria-label="暂停"><svg><use href="#pause"/></svg></button></div>
+    <div class="finder" role="group" aria-label="切换机位">
+      <button id="prevCam" aria-label="上一个机位"><svg><use href="#left"/></svg></button>
+      <button id="pickCam" aria-expanded="false" aria-controls="viewlist" aria-label="选择机位"><small>01</small><span>街口</span><svg><use href="#up"/></svg></button>
+      <button id="nextCam" aria-label="下一个机位"><svg><use href="#right"/></svg></button>
+    </div>
+    <div id="viewlist" class="views" role="group" aria-label="机位">
+      <button data-view="0" data-hint="街口  1" aria-pressed="true">街口</button>
+      <button data-view="1" data-hint="西口桥下  2" aria-pressed="false">桥下</button>
+      <button data-view="2" data-hint="便利店转角  3" aria-pressed="false">转角</button>
+      <button data-view="3" data-hint="高架观车  4" aria-pressed="false">高架</button>
+      <button data-view="4" data-hint="从高架下回望  5" aria-pressed="false">回望</button>
+      <button data-view="5" data-hint="灯笼横巷  6" aria-pressed="false">灯巷</button>
+      <button data-view="6" data-hint="日之出商店前  7" aria-pressed="false">店前</button>
+      <button data-view="7" data-hint="屋顶俯瞰  8" aria-pressed="false">屋顶</button>
+      <button data-view="8" data-hint="铁道线旁  9" aria-pressed="false">线旁</button>
+      <button data-view="9" data-hint="东边的商店街  E" aria-pressed="false">东街</button>
+    </div>
+    <span class="rule v1"></span>
+    <button id="weather" class="action" aria-label="开始下雨" data-hint="开始下雨  R"><svg><use href="#sun"/></svg><span>雨停</span></button>
+    <span class="rule v2"></span>
+    <div class="railway" role="group" aria-label="列车调度">
+      <button id="mode" class="action" aria-label="切换手动发车" data-hint="切换手动  T" aria-pressed="true"><svg><use href="#loop"/></svg><span>自动</span></button>
+      <button id="near" class="line" aria-label="近轨发车，由右向左" data-hint="近轨发车  J">
+        <svg><use href="#train"/></svg><span>近轨<small>在途</small></span><b aria-hidden="true">←</b><i></i>
+      </button>
+      <button id="far" class="line" aria-label="远轨发车，由左向右" data-hint="远轨发车  K">
+        <svg><use href="#train"/></svg><span>远轨<small>发车</small></span><b aria-hidden="true">→</b><i></i>
+      </button>
+    </div>
+    <span class="rule v3"></span>
+    <button id="resetView" class="icon" aria-label="复位当前机位" data-hint="复位视角  0"><svg><use href="#reset"/></svg></button>
+    <button id="collapse" class="icon" aria-label="隐藏界面" data-hint="隐藏界面  H"><svg><use href="#down"/></svg></button>
+  </nav>
+  <button id="reveal" class="glass" aria-label="显示界面" data-hint="显示界面  H"><svg><use href="#up"/></svg></button>
+</div>
+<aside id="panel" aria-label="画质、车流和操作" class="glass" hidden>
+  <div class="panelTitle"><h2>画质与街景</h2><button id="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+  <div id="quality" role="group" aria-label="画质">
+    <button data-grade="-1">自动</button><button data-grade="0">节能</button><button data-grade="1">均衡</button><button data-grade="2">精细</button><button data-grade="3">影院</button>
+  </div>
+  <p id="gradeNote"></p>
+  <div class="frameLimit" role="group" aria-labelledby="rateName">
+    <span id="rateName">帧率上限</span>
+    <div>
+      <button data-rate="30" aria-label="每秒 30 帧" title="减少显卡负担">30 帧</button>
+      <button data-rate="60" aria-label="每秒 60 帧" title="让运动更流畅">60 帧</button>
+    </div>
+  </div>
+  <div class="traffic" role="group" aria-label="车流密度">
+    <div class="trafficLabel"><label for="density">车流密度</label><output for="density" id="densityName">日常</output></div>
+    <div class="trafficBar">
+      <button id="lessCars" aria-label="减少车辆" aria-keyshortcuts="," title="减少车辆  ,"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <input id="density" type="range" min="0" max="5" step="1" value="3" aria-valuetext="日常" aria-describedby="trafficNote">
+      <button id="moreCars" aria-label="增加车辆" aria-keyshortcuts="." title="增加车辆  ."><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    </div>
+    <p id="trafficNote">逐步调整后续来车<span class="desktop">　·　逗号减，句号加</span></p>
+  </div>
+  <div class="shortcuts">
+    <button id="meeting" aria-pressed="false" aria-keyshortcuts="B">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-4-4" stroke="#75dbd0"/><path d="M21 16H4l4 4" stroke="#ff907b"/></svg>
+      <span>双轨会车</span><kbd>B</kbd>
+    </button>
+  </div>
+  <p class="tip">点空闲轨道可单独发车。双轨会车会等两轨空闲后同时发车，切换模式不影响在途列车。</p>
+  <div class="guide desktop">
+    <div>切换机位 <small>数字键 1 – 9　东街 E</small></div>
+    <div>环顾 · 移动 <small>拖动画面　W A S D 或方向键</small></div>
+    <div>焦距 · 复位 <small>滚轮调焦　双击或 0 复位</small></div>
+    <div>天气 · 自动运行 <small>R　/　T</small></div>
+    <div>近轨 · 远轨发车 <small>J　/　K</small></div>
+    <div>暂停 · 隐藏界面 <small>空格　/　H</small></div>
+    <div>环境声 · BGM · 音量 <small>M　/　N　/　V</small></div>
+    <div>全屏 <small>F</small></div>
+  </div>
+  <div class="guide touch">
+    <div>机位 <small>轻点机位名，展开全部机位</small></div>
+    <div>环顾 <small>单指拖动</small></div>
+    <div>移动 <small>双指同向滑动</small></div>
+    <div>焦距 <small>双指捏合或张开</small></div>
+    <div>复位 <small>轻点画面两次</small></div>
+    <div>音量 <small>轻点音符旁的下箭头</small></div>
+  </div>
+<a href="./demo/" style="display:block;padding-top:14px;color:#ffdaa3;text-decoration:none;font-size:13px">▷　观看 36 秒演示</a>
+</aside>
+<output id="toast" role="status" aria-live="polite"></output>
+<div id="loading">
+  <svg class="crest" aria-hidden="true"><use href="#mark"/></svg>
+  <div class="film" lang="ja">雨上がり、18時40分</div>
+  <div class="track"><i></i></div>
+  <div id="loadText" role="status">正在载入桜川一丁目</div><a href="./demo/" style="color:#ffdaa3;font-size:13px;text-decoration:none;padding:8px">▷　先看 36 秒演示</a>
+</div>
+<noscript>请用支持 WebGL 2 的浏览器启用 JavaScript。</noscript>
+<script>
+(()=>{
+const manifest={"src/block.glsl":["data/efa5058a3219fa62c2e1.bin",1,5807],"src/blockVert.glsl":["data/8232f7b727890c52c14f.bin",1,538],"src/common.glsl":["data/97dcaab76f0ee000a7f7.bin",1,1287],"src/glow.glsl":["data/fb61b29e95ab535c5b20.bin",1,226],"src/object.glsl":["data/4763cdbdcbeadab08e6c.bin",1,10876],"src/objectVert.glsl":["data/ce272f9d28baa356bc36.bin",1,623],"src/patina.glsl":["data/331baba980b7a02d9fc8.bin",1,1047],"src/post.glsl":["data/da4ef948253367e233d3.bin",1,2599],"src/rain.glsl":["data/c8f98a1861a0818a173a.bin",1,171],"src/rainVert.glsl":["data/a21a051cdb1263b4deef.bin",1,887],"src/reflect.glsl":["data/1346e74288ab9015f7aa.bin",1,1322],"src/road.glsl":["data/a54b882158c31afbd8b7.bin",1,5307],"src/shadow.glsl":["data/7a73d1ab48c6115bde19.bin",1,84],"src/sky.glsl":["data/b672c1b34502eadf69fa.bin",1,2127],"assets/audio.json":["data/60ca66858931a9676534.bin",1,546],"assets/clouds.json":["data/24dfa15e1303c75783a2.bin",1,205],"assets/detail.json":["data/6493431c3fb9f41fdf3d.bin",1,961],"assets/drips.json":["data/8a0b3b4b0ce561040c47.bin",1,931],"assets/music.json":["data/8ab0979057f12e47fbe5.bin",1,634],"assets/occlusion.json":["data/d83859f73ef1ea43477c.bin",1,12487],"assets/ranges.json":["data/c872519c91c40b26fca8.bin",1,30991],"assets/stage.json":["data/885792ab50d3606c8500.bin",1,7305],"assets/surfaces.json":["data/3719cd8da761bcf18319.bin",1,9918],"assets/motion.bin.gz":["data/35b579beed18d977c514.bin",0,5137190],"assets/occlusion.bin.gz":["data/1cd9acde25e9bfcb03e5.bin",0,1061970],"assets/detail.bin.gz":["data/4704c2dd2fa91dcacb15.bin",0,5807176],"assets/mesh/avenue.glb":["data/46b63fe7de5eabf7fd18.bin",1,15725550],"assets/mesh/rail.glb":["data/f376550a986301edba65.bin",1,3518198],"assets/mesh/traffic.glb":["data/62c7ca37e71c3f439d23.bin",1,4519320],"assets/mesh/trees.glb":["data/9363fe9623f6312b7c04.bin",1,18729780],"assets/audio/city.ogg":["data/4c02025864fed234f071.bin",0,343825],"assets/audio/distance.ogg":["data/77e188047d42ba211d40.bin",0,396684],"assets/audio/drops.ogg":["data/1d9f03a09731987a3497.bin",0,377347],"assets/audio/far.ogg":["data/375f42aa76d7d1a3aecf.bin",0,214832],"assets/audio/near.ogg":["data/039a9ebfed67b1a63504.bin",0,222908],"assets/audio/rain.ogg":["data/7990b35ac25dcffc6c7a.bin",0,368120],"assets/audio/road.ogg":["data/f63cf3882aff84e2d76c.bin",0,357436],"assets/audio/sky0.ogg":["data/844d2759c066fb74efd4.bin",0,583368],"assets/audio/sky1.ogg":["data/84c7cc3ea9f80003575c.bin",0,556468],"assets/audio/sky2.ogg":["data/d47fe2e3957fd7da24d6.bin",0,544073],"assets/audio/sky3.ogg":["data/b42a1386737569a84712.bin",0,547062],"assets/audio/sky4.ogg":["data/080d9bb54d1150a05033.bin",0,556458],"assets/audio/sky5.ogg":["data/500428825a25cc3a9d4e.bin",0,537912],"assets/audio/sky6.ogg":["data/66c7d2233f94cf03a6bd.bin",0,537310],"assets/audio/sky7.ogg":["data/ee1bf4fc7676fa5366d4.bin",0,557520],"assets/tex/aggregate.png":["data/55732e7e08b851995c35.bin",0,8695582],"assets/tex/dome.png":["data/f4283fef0f1bfb3ada83.bin",0,132001],"assets/tex/grain.png":["data/b99d5f6d0d0ea8fbdbf9.bin",0,679907],"assets/tex/pools.png":["data/02d700d7f0d683321c84.bin",0,14728836],"assets/tex/roof.png":["data/2d2a0bfb715e1d52d292.bin",0,44876],"assets/tex/street.png":["data/cc0b62bd277f0c3a9013.bin",0,342593],"assets/tex/clouds.webp":["data/552b1e02a67c922d2989.bin",0,3003020],"assets/tex/detail0.webp":["data/6e78506c09bc2c159621.bin",0,916666],"assets/tex/detail1.webp":["data/cc3608717af5475dc573.bin",0,673508],"assets/tex/detail2.webp":["data/11d2146244dd7510eb62.bin",0,289444],"assets/tex/leaf0.webp":["data/4577899d7509c83c8392.bin",0,20674],"assets/tex/leaf1.webp":["data/ad5378c1fb9b721391b7.bin",0,37956],"assets/tex/leaf2.webp":["data/044dbb29ee19cbbb25b4.bin",0,27012],"assets/tex/relief0.webp":["data/03c5f7ea674339aba2ec.bin",0,1041770],"assets/tex/relief1.webp":["data/62f2a835b3e6972f2b89.bin",0,793130],"assets/tex/relief2.webp":["data/2d02f4349f6eb17e0741.bin",0,881560],"assets/tex/relief3.webp":["data/64f36c551e978d3007ab.bin",0,708542],"assets/tex/relief4.webp":["data/d601e835e4f789cda8a3.bin",0,400360],"assets/tex/relief5.webp":["data/3a0631d335b37e576b98.bin",0,1029042],"assets/tex/relief6.webp":["data/ab2598300f8b28454266.bin",0,631442],"assets/tex/relief7.webp":["data/1d8fd19fbaa4884718fd.bin",0,1037234],"assets/tex/relief8.webp":["data/a58ffcd260e54c9d44e2.bin",0,1337382],"assets/tex/wall0.webp":["data/71672698f43e8f791002.bin",0,416756],"assets/tex/wall1.webp":["data/8016315b7c799ddb3b17.bin",0,178360],"assets/tex/wall2.webp":["data/09bcbd198a1d8fb45c6a.bin",0,233168],"assets/tex/wall3.webp":["data/4b6951a1df4e44fade28.bin",0,245218],"assets/tex/wall4.webp":["data/431ee6bba0ed82b62033.bin",0,76012],"assets/tex/wall5.webp":["data/07d13944eb5766b03427.bin",0,554930],"assets/tex/wall6.webp":["data/881633f6b9c3cfd6ffe8.bin",0,174252],"assets/tex/wall7.webp":["data/7d4642bfa3a0fc5ccbae.bin",0,223510],"assets/tex/wall8.webp":["data/8e39105416e2035277f1.bin",0,367930]},base=new URL('./',location.href);
+const text=document.getElementById('loadText');
+let loaded=0;
+const total=Object.entries(manifest).reduce((a,[k,e])=>a+(k.startsWith('assets/audio/')?0:e[2]),0);
+async function load(path){
+ const [part,gz,size]=manifest[path];
+ const res=await fetch(new URL(part,base));
+ if(!res.ok)throw Error(path+' · HTTP '+res.status);
+ const bytes=await res.arrayBuffer();
+ if(bytes.byteLength!==size)throw Error(path+' 文件不完整');
+ if(!path.startsWith('assets/audio/')){
+    loaded+=size;
+    text.textContent=loaded>=total?'正在准备光影':'正在载入街景　'+Math.min(99,Math.floor(loaded*100/total))+'%';
+ }
+ if(!gz)return bytes;
+ return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+window.__readLocal=async path=>{
+ try{return await load(path)}catch(first){
+  await new Promise(r=>setTimeout(r,550));return load(path)
+ }
+};
+import('./src/app.js').catch(()=>{text.textContent='街景载入失败，请刷新重试或先观看演示。'});
+})();
+</script>
+</body>
+</html>
