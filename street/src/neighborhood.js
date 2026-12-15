@@ -12,9 +12,11 @@ const whole=(n,r)=>Math.floor(n*r());
 
 function roofKit(f,w,d,h,r,fine){
   const dir=r()>.5?1:-1;
-  const x=dir*(w*.5-1.81),z=d*.54;
-  f.box(x,z,h+.928,2.715,3.18,1.92,pick(faceColors,r),0,0,.825,true);
-  f.box(x,z,h+1.96,2.81,3.36,.116,iron,4);
+  // Keep the stair enclosure of the small west kiosk inside its own roof.
+  const small=d<3.5,depth=small?d-.7:3.36;
+  const x=dir*(w*.5-(small?2.21:1.81)),z=d*(small?.5:.54);
+  f.box(x,z,h+.928,2.715,depth-.18,1.92,pick(faceColors,r),0,0,.825,true);
+  f.box(x,z,h+1.96,2.81,depth,.116,iron,4);
   if(r()<.532){
     const px=-x*.77;
     f.box(px,z,h+.35,2.45,1.978,.14,dark,13);
@@ -605,7 +607,7 @@ function farEnd(f,id){
 }
 function backWalls(root){
   const r=randomStream(68582);
-  for(const [x,d,w,h,top,s] of [
+  for(const [x,d,width,h,top,s] of [
     [-10.656,45.907,9.11,3.42,15.596,1],
     [10.669,44.452,8.55,3.42,15.596,1],
     [-11.367,23.578,9.226,3.184,15.36,1],
@@ -613,7 +615,9 @@ function backWalls(root){
     [9.167,52.193,5.21,3.184,9.272,1],
     [-11.367,10.86,9.226,3.184,15.36,-1],
     [10.443,11.274,8.01,3.184,15.36,-1]]){
-    const f=root.at(x,d,s>0?PI:0);
+    // Match the rear edge of the Hinode upper storeys in rail_lots.py.
+    const slope=x===-10.656?.25:0,w=width*Math.hypot(1,slope);
+    const f=root.at(x,d-slope*width*.5,(s>0?PI:0)+Math.atan(slope));
     const count=Math.round((top-h)/3.044);
     const isEast=x>0;
     const sign=isEast?1:-1;
