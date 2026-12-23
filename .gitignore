@@ -1,4 +1,4 @@
-# Allow only tool source, documentation, eight mesh assets and the one six-second demo.
+# Explicit distribution allowlist. Local scenes, frame dumps and dependencies stay private.
 *
 !/.gitignore
 !/.gitattributes
@@ -39,3 +39,20 @@
 !/tools/pack.py
 !/models/README.md
 !/SHA256SUMS.txt
+!/tokyo-three/
+!/tokyo-three/README.md
+!/tokyo-three/METHOD.md
+!/tokyo-three/preview.png
+!/tokyo-three/run.mjs
+!/tokyo-three/export_blender.py
+!/tokyo-three/package.json
+!/tokyo-three/package-lock.json
+!/tokyo-three/src/
+!/tokyo-three/src/browser.mjs
+!/tokyo-three/src/verify.mjs
+!/tokyo-three/src/model.js
+!/tokyo-three/src/horizon.js
+!/tokyo-three/src/renderer.js
+!/tokyo-three/shaders/
+!/tokyo-three/shaders/restore.frag
+!/tokyo-three/shaders/compose.frag

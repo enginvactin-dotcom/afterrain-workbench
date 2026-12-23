@@ -27,8 +27,12 @@ STREET_TEXT = ('street/.gitattributes', 'street/index.html', 'street/credits.txt
                'street/demo/index.html', 'street/src/ui.css', 'street/vendor/LICENSE',
                'street/vendor/three.core.js', 'street/vendor/three.module.js',
                *('street/src/' + name + '.js' for name in STREET_MODULES))
-FILES = sorted((*TEXT, *STREET_TEXT, DEMO, *('models/' + i + '.glb' for i in MODELS),
-                'street/cover.jpg', 'street/demo/afterrain.mp4'))
+TOKYO_TEXT = tuple('tokyo-three/' + name for name in (
+    'README.md', 'METHOD.md', 'run.mjs', 'export_blender.py', 'package.json', 'package-lock.json',
+    'src/browser.mjs', 'src/model.js', 'src/horizon.js', 'src/renderer.js', 'src/verify.mjs',
+    'shaders/restore.frag', 'shaders/compose.frag'))
+FILES = sorted((*TEXT, *STREET_TEXT, *TOKYO_TEXT, DEMO, *('models/' + i + '.glb' for i in MODELS),
+                'street/cover.jpg', 'street/demo/afterrain.mp4', 'tokyo-three/preview.png'))
 
 
 def require(condition, message):
@@ -190,7 +194,7 @@ def main():
         files[name] = path.read_bytes()
         if name in resources:
             require(len(files[name]) == resources[name], 'Wrong street resource size: ' + name)
-        if name in TEXT or name in STREET_TEXT:
+        if name in TEXT or name in STREET_TEXT or name in TOKYO_TEXT:
             text = files[name].decode('utf-8')
             require('\0' not in text and '\r' not in text, 'Use UTF-8 and LF for ' + name)
             if name != 'app/models.js':

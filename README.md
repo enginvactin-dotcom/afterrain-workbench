@@ -4,6 +4,10 @@
 
 **[打开检测台](https://enginvactin-dotcom.github.io/afterrain-workbench/)**　·　[直接导入自己的素材](https://enginvactin-dotcom.github.io/afterrain-workbench/#blank)　·　[模型检查](https://enginvactin-dotcom.github.io/afterrain-workbench/models.html)　·　[阅读经验手册](https://enginvactin-dotcom.github.io/afterrain-workbench/guide/)　·　[下载 ZIP](https://github.com/enginvactin-dotcom/afterrain-workbench/archive/refs/heads/main.zip)
 
+**[TokyoThree · 给 AI 一个模型，一条命令渲染](tokyo-three/README.md)**　·　[渲染方法与源码](tokyo-three/METHOD.md)
+
+从 Three.js、Cycles 与白模对比片中提取固定机位的渲染方法。独立脚本自动取景、布光、计算阴影与湿地反射。静态模型输出 PNG，动画同时输出 MP4。可直接把上面的链接和自己的模型交给能运行命令的 AI。
+
 **经验手册第四章　[实时三维网页](https://enginvactin-dotcom.github.io/afterrain-workbench/guide/#realtime)**　·　[Markdown 原文](guide/realtime.md)　·　[独立体验雨后街景](https://enginvactin-dotcom.github.io/afterrain-workbench/street/)
 
 从 Blender 场景到可交互的 Three.js 网页，跟着一条可复查的路线检查相机、材质、运动与声音。附[卡顿排查实例](https://enginvactin-dotcom.github.io/afterrain-workbench/guide/#realtime-06)和[验收记录表](https://enginvactin-dotcom.github.io/afterrain-workbench/guide/#realtime-08)。
@@ -68,6 +72,6 @@
 
 ## 核验下载包
 
-正常使用工作台无需 Python。要核对原始下载内容，在**刚解压的目录**中运行 `python -B tools/check.py`，需要 Python 3.9 以上版本，无第三方依赖。它会检查文件清单、SHA-256、检测台示例片段的轨道与时长、模型结构和离线预览副本。手册和独立街景的文件也纳入校验。额外文件会被列出。
+正常使用工作台无需 Python。要核对原始下载内容，在**刚解压的完整目录**中运行 `python -B tools/check.py`，需要 Python 3.9 以上版本，无第三方依赖。它会检查文件清单、SHA-256、检测台示例片段的轨道与时长、模型结构和离线预览副本。手册、独立街景和 TokyoThree 也纳入校验。请在安装 Node 依赖或生成自定义素材之前核验，额外文件会被列出。
 
 `python -B tools/pack.py` 可从 `models` 下的八个文件重新生成网页模型缓存。不同压缩库版本可能生成不同的压缩字节。修改源码后，维护者可用 `python -B tools/check.py --write-sums` 在结构检查通过后更新校验清单。验证下载时无需重建缓存或重写校验清单。

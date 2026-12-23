@@ -1,0 +1,15 @@
+{
+  "name": "tokyo-three",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node run.mjs",
+    "test": "node run.mjs --check && node run.mjs --turntable --seconds 1 --check --all"
+  },
+  "dependencies": {
+    "playwright-core": "1.66.0",
+    "three": "0.187.0",
+    "@ffmpeg-installer/ffmpeg": "1.1.0"
+  }
+}

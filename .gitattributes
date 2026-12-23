@@ -1,3 +1,4 @@
 * text=auto eol=lf
 *.glb -text -diff
 *.mp4 -text -diff
+/tokyo-three/preview.png binary
