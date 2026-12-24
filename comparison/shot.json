@@ -1,0 +1,11 @@
+{
+  "model": "../models/taxi.glb",
+  "width": 960,
+  "height": 540,
+  "eye": [-6.18, 3.05, 5.48],
+  "target": [0, 0.69, 0.29],
+  "verticalFov": 25,
+  "seed": 184037,
+  "cyclesSamples": 32,
+  "threeSamples": 2
+}

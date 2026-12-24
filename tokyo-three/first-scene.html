@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afterrain · 同一辆车的两个机位</title>
+<link rel="icon" href="data:,">
+<style>
+  body { margin:0; background:#202832; color:#faf5ea; font:15px/1.5 system-ui,sans-serif }
+  canvas { display:block; touch-action:none }
+  #notice, nav { position:fixed; left:50%; transform:translateX(-50%); text-align:center }
+  #notice { top:42%; width:min(88%,34rem) }
+  a { color:inherit }
+  nav { bottom:max(1.6rem,env(safe-area-inset-bottom)); padding:4px; background:#111b28ce;
+    border-radius:2rem; border:1px solid #ffffff30; white-space:nowrap }
+  button { background:none; color:inherit; border:0; font:inherit; padding:.64rem 1.3rem;
+    border-radius:2rem; cursor:pointer }
+  [aria-pressed=true] { color:#132439; background:#ffe2b0 }
+</style>
+<p id="notice" role="status">正在准备模型。若未能启动，请查看<a href="https://github.com/enginvactin-dotcom/afterrain-workbench/blob/main/guide/web-start.md">本地运行说明</a>。</p>
+<nav hidden aria-label="机位"><button aria-pressed="true">前侧</button><button aria-pressed="false">后侧</button></nav>
+<script type="importmap">
+{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}
+</script>
+<script type="module">
+import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const modelUrl='../models/taxi.glb';
+const eyes=[[-6.18,3.05,5.48],[6.04,2.68,-5.82]];
+const targets=[[0,.69,.29],[0,.69,-.28]];
+const notice=document.querySelector('#notice'),nav=document.querySelector('nav');
+const buttons=[...nav.querySelectorAll('button')];
+async function start(){
+  const renderer=new T.WebGLRenderer({antialias:true});
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=T.PCFShadowMap;
+  renderer.toneMapping=T.ACESFilmicToneMapping;
+  document.body.append(renderer.domElement);
+  const scene=new T.Scene();
+  scene.background=new T.Color(0x293749);
+  scene.fog=new T.Fog(scene.background,10,31);
+  const camera=new T.PerspectiveCamera(25,16/9,.05,180);
+  const orbit=new OrbitControls(camera,renderer.domElement);
+  orbit.enablePan=false;
+  orbit.minDistance=5;
+  orbit.maxDistance=14;
+  orbit.maxPolarAngle=Math.PI*.49;
+  const room=new RoomEnvironment();
+  const pmrem=new T.PMREMGenerator(renderer);
+  scene.environment=pmrem.fromScene(room).texture;
+  scene.environmentIntensity=.53;
+  room.dispose();
+  pmrem.dispose();
+  const key=new T.DirectionalLight(0xffecce,3.1);
+  key.position.set(-3.8,5,-2.3);
+  key.castShadow=true;
+  Object.assign(key.shadow.camera,{left:-4,right:4,bottom:-4,top:4,near:.1,far:16});
+  key.shadow.camera.updateProjectionMatrix();
+  key.shadow.mapSize.set(2048,2048);
+  key.shadow.normalBias=.008;
+  key.shadow.radius=7;
+  const rim=new T.DirectionalLight(0xc4dbff,1.1);
+  rim.position.set(2,2,-2);
+  scene.add(key,rim);
+  const floor=new T.Mesh(new T.PlaneGeometry(120,120),new T.MeshStandardMaterial({
+    color:0x48556b,roughness:.77
+  }));
+  floor.rotation.x=-Math.PI/2;
+  floor.position.y=-.001;
+  floor.receiveShadow=true;
+  scene.add(floor);
+  const {scene:model}=await new GLTFLoader().loadAsync(modelUrl);
+  model.traverse(obj=>{
+    if(!obj.isMesh)return;
+    obj.castShadow=!obj.material.transparent;
+    obj.receiveShadow=true;
+  });
+  scene.add(model);
+
+  // 静物只在画面发生变化时重画。把同一显示帧内的多个输入合并为一次。
+  let pending=false;
+  function draw(){
+    if(pending)return;
+    pending=true;
+    requestAnimationFrame(()=>{
+      pending=false;
+      renderer.render(scene,camera);
+    });
+  }
+  function activate(i){
+    camera.position.fromArray(eyes[i]);
+    orbit.target.fromArray(targets[i]);
+    orbit.update();
+    buttons.forEach((button,k)=>button.setAttribute('aria-pressed',String(i===k)));
+    draw();
+  }
+  function resize(){
+    renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+    renderer.setSize(innerWidth,innerHeight);
+    camera.aspect=innerWidth/innerHeight;
+    const tangent=Math.tan(25*Math.PI/360);
+    camera.fov=2*Math.atan(tangent*Math.max(1,1.62/camera.aspect))*180/Math.PI;
+    camera.updateProjectionMatrix();
+    draw();
+  }
+  buttons.forEach((button,i)=>button.onclick=()=>activate(i));
+  orbit.addEventListener('change',draw);
+  window.addEventListener('resize',resize);
+  renderer.domElement.addEventListener('webglcontextrestored',draw);
+  activate(0);
+  resize();
+  nav.hidden=false;
+  notice.hidden=true;
+}
+start().catch(error=>{
+  notice.hidden=false;
+  notice.textContent='无法打开场景 · '+error.message;
+  console.error(error);
+});
+</script>
+</html>

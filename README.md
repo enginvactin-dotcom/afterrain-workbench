@@ -1,77 +1,55 @@
-# Afterrain · 问题帧检测台
+# Afterrain · 从白模到两种渲染，再到实时街景
 
-暂停在一次路面反光突然变暗的瞬间。圈出画面中的一小块，对照相邻两帧，沿亮度曲线找到值得回看的位置。也可以同时打开两版素材，检查白模、材质、调色和剪辑差异。
+《雨上がり、18時40分》从一个雨后的街口开始。列车掠过高架，车灯倒映在湿路面上。从这段固定镜头到可以四处张望的网页，制作中有三个关键问题。**怎样用白模确定构图？两种渲染方式怎样算出光影？观众可以走动以后，场景要怎样搭？**
 
-**[打开检测台](https://enginvactin-dotcom.github.io/afterrain-workbench/)**　·　[直接导入自己的素材](https://enginvactin-dotcom.github.io/afterrain-workbench/#blank)　·　[模型检查](https://enginvactin-dotcom.github.io/afterrain-workbench/models.html)　·　[阅读经验手册](https://enginvactin-dotcom.github.io/afterrain-workbench/guide/)　·　[下载 ZIP](https://github.com/enginvactin-dotcom/afterrain-workbench/archive/refs/heads/main.zip)
+[制作路线](guide/README.md)　·　[交给 AI 执行](AGENTS.md)　·　[同机位实验](comparison/README.md)　·　[进入实时街景 ↗](https://enginvactin-dotcom.github.io/afterrain-workbench/street/)
 
-**[TokyoThree · 给 AI 一个模型，一条命令渲染](tokyo-three/README.md)**　·　[渲染方法与源码](tokyo-three/METHOD.md)
+## 一辆车，一个镜头
 
-从 Three.js、Cycles 与白模对比片中提取固定机位的渲染方法。独立脚本自动取景、布光、计算阴影与湿地反射。静态模型输出 PNG，动画同时输出 MP4。可直接把上面的链接和自己的模型交给能运行命令的 AI。
+| ① 白模 | ② A · Blender Cycles | ② B · Three.js + WebGL 2 + GLSL |
+| :---: | :---: | :---: |
+| [![白模，先看轮胎和地面的接触](comparison/clay.png)](comparison/clay.png) | [![Cycles，观察车漆高光和柔和投影](comparison/cycles.png)](comparison/cycles.png) | [![Three.js，观察灯光、车窗和接触阴影](comparison/three.png)](comparison/three.png) |
+| [先看车身比例、轮子和阴影](guide/clay.md) | [用光线追踪计算亮部和反射](guide/cycles.md) | [分层画出几何、阴影、反射与后期](guide/threejs.md) |
 
-**经验手册第四章　[实时三维网页](https://enginvactin-dotcom.github.io/afterrain-workbench/guide/#realtime)**　·　[Markdown 原文](guide/realtime.md)　·　[独立体验雨后街景](https://enginvactin-dotcom.github.io/afterrain-workbench/street/)
+三张图用同一辆[夜班出租车](models/taxi.glb)、同一机位和同一画幅。白模用来检查几何和构图。接下来有两条渲染路线，做项目时可以任选一条。两套灯光与显色各有设计，图中差别也包含这些影响。点图可看原尺寸。
 
-从 Blender 场景到可交互的 Three.js 网页，跟着一条可复查的路线检查相机、材质、运动与声音。附[卡顿排查实例](https://enginvactin-dotcom.github.io/afterrain-workbench/guide/#realtime-06)和[验收记录表](https://enginvactin-dotcom.github.io/afterrain-workbench/guide/#realtime-08)。
+**一次跑出三张图**　从仓库根目录运行。需要 Python 3.10+、支持 Cycles 的 Blender、Node.js 22+ 和支持 WebGL 2 的浏览器。首次运行会安装锁定的 Node 依赖。[分开运行、换模型和查看相机校验](comparison/README.md)
 
-## 先试一次倒影检测
+```sh
+python comparison/run.py
+```
 
-1. 打开检测台，示例读完会停在 **第 51 帧**。A 为前一帧，B 为当前帧。看右侧两张放大图，或按 **Z** 拖动分界线检查倒影。
-2. 在“示例选区”切换 **倒影、路面、列车**，帧号保持不变。倒影的平均亮度下降约 11.6，邻近路面只变化约 0.15。车窗移动时，像素差也会出现高峰。
-3. 按空格播放。看“区域亮度”和下方曲线随画面更新。点曲线或候选帧定位，用方向键复核前后几帧。需要看全景时再按 Z。
-4. 按 **R**，在主画面拖出自己的矩形。拖框内移动，拖角点调整大小。按住 Shift 可从框内重新画。切换选区会清空旧曲线，保留已添加的标记。
-5. 按 **B** 记录位置、选区和观察。点“标记”返回某处，或导出 Markdown。点曲线旁的 CSV 下载当前范围内的数值。
+想看影子从哪里来，运行 `python comparison/run.py --study`。它会多拍两张对照图，分别[缩小 Cycles 主灯](guide/cycles.md)和[关掉 Three.js 附加阴影](guide/threejs.md)。
 
-[查看这次跳变的测量与判断](https://enginvactin-dotcom.github.io/afterrain-workbench/guide/#troubleshooting-02)
+| 要做什么 | 选择方法 | 最先检查 |
+| --- | --- | --- |
+| 想知道构图是否成立 | [白模与镜头](guide/clay.md) · [8 个可下载的 GLB](models/README.md) | 尺度、遮挡、接地和动作范围 |
+| 想细调玻璃、车漆与湿路的光 | [A · Cycles 离线渲染](guide/cycles.md) · [可运行脚本](comparison/blender_studio.py) | 先调灯和材质，再用连续帧检查噪点与倒影 |
+| 想迅速给自己的模型拍一幅图或一段动画 | [B · Three.js 固定镜头](guide/threejs.md) · [TokyoThree 一条命令](tokyo-three/README.md) | 自动取景、实时计算的阴影、缓存与直接重画是否一致 |
+| 想让观众走动、停雨或发车 | [③ 镜头调度与搭建](street/README.md) · [从一个 GLB 起步](guide/web-start.md) · [④ 性能优化](guide/performance.md) | 镜头可以到达的区域、动态遮挡、移动时的帧间隔 |
 
-## 用自己的素材
+## 从固定镜头走进街景
 
-把一段视频拖到页面，自动检查前后帧。若要检查两个版本，同时拖入两个文件，或点击“打开文件”分别选择。推荐使用近期桌面版 Chrome 或 Edge，视频可用浏览器支持的 H.264 MP4 或 WebM，图片可用 PNG、JPEG 或 WebP。
+[![《雨上がり、18時40分》实时三维街景，点击进入](street/cover.jpg)](https://enginvactin-dotcom.github.io/afterrain-workbench/street/)
 
-| 目的 | 操作 |
-| --- | --- |
-| 停车时的路面反射、阴影和细线 | 选“框选”，按 **Z** 放大选区，滑动看同一位置的细节 |
-| 白模与成片、两个调色版本 | 选“滑动”或“并排”，放大后可平移视图 |
-| 查错位、穿模或边缘跳动 | 选“叠加”调透明度，或用“差异”查看放大 3 倍的 RGB 差异 |
-| 静帧与一段动画 | 一侧选图片，一侧选视频。图片保持不动 |
-| 对齐不同起点 | 在“同步”设置时间轴帧率和 B 的偏移。只播放双方都有画面的时间段 |
-| 回到同一细节 | 点已保存的标记，恢复时间轴、偏移、选区、视角与分界位置 |
+[进入网页 ↗](https://enginvactin-dotcom.github.io/afterrain-workbench/street/)　·　[相机](street/src/view.js)　·　[转场](street/src/controls.js)　·　[街区](street/src/neighborhood.js)　·　[交通](street/src/traffic.js)　·　[湿路着色器](street/src/road.glsl)　·　[性能检查](tools/check_street.mjs)
 
-帧号从 0 开始，默认按 **24 fps** 定位。请在“同步”设为实际帧率。例如同一事件在 A 的第 50 帧、B 的第 53 帧，偏移填 **+3**。互换 A、B 时偏移跟着反转。不同帧率按共用时间取样。默认静音，双视频可选择听哪一侧。
+从街口看列车遮住夕阳，再到高架看它驶出弯道。转身后，原先画外的屋顶也进入画面。网页复用三维资产与动画数据，随着观察位置重画街区、交通、阴影和倒影。先读[镜头调度、搭建与性能](street/README.md)，再看源码。
 
-## 曲线怎么读
+## 把仓库交给 AI
 
-- **亮度** 取浏览器解码后选区内的平均值。每个像素按 0.2126 R + 0.7152 G + 0.0722 B 估算，范围 0–255。读数受解码、缩放和色彩管理影响，不能换算成实际照度。
-- **逐帧变化** 取均值相对上一帧的变化。单片中就是 B − A。双片中按各自时间计算，候选列表用 A 或 B 标出变化较大的一侧。
-- **像素差** 先把对应位置的亮度相减，取绝对值再平均。两侧使用同一个相对矩形，大选区以 B 为基准等比缩小到最长边 240 像素。构图、裁剪和宽高比不同会影响结果。显示放大、滑动位置与差异增强不改变读数。
-- **逐帧扫描** 可选 24、48、144 帧或整段。单片 144 帧共有 143 对相邻帧。播放时实际读到的帧会实时更新，空缺留白。示例和较短的范围会自动扫描，长片建议先选小范围。扫描时可中止，已经测到的点会保留。
-- **候选帧** 最多列出当前范围内数值变化最大的三处。前两种曲线按逐帧变化的绝对值排序，像素差曲线按像素差排序。转向灯、遮挡、运动和剪辑也可能排在前面。
-- **CSV** 包含帧号、时间、分析帧率、选区比例、亮度、差值和逐帧扫描标志。播放时长边超过 2560 像素的画面使用缩小的预览，建议暂停后逐帧扫描复核。可变帧率与浏览器定位精度会影响结果，关键判断请对照原始帧。
+将下面一段连同模型或项目目录交给能读取仓库、执行命令的 AI。把最后一行换成自己的需求。
 
-## 快捷键
+> 请读取 https://github.com/enginvactin-dotcom/afterrain-workbench 的 README.md、AGENTS.md 和 guide/README.md。按我的目标选择章节及源码，先保留原件，用白模确认尺度和镜头。选 Cycles 或 Three.js 说明理由并实际跑一次小样。做网页时继续完成机位、场景、交互与性能复核。交付可运行结果、复现命令、实测和未验证项。缺模型可用仓库出租车试通，并标明它是样例。
+>
+> 我的目标是【给自己的模型出图 / 做动画 / 做能自由观察的三维网页】。
 
-| 按键 | 作用 |
-| --- | --- |
-| 空格 / ← / → | 播放暂停 / 上一帧 / 下一帧 |
-| Shift + ← 或 → | 后退或前进 12 帧 |
-| R / Z | 框选 / 切换放大对照 |
-| 选框获得焦点后按方向键、+ 或 − | 微调选框、放大或缩小选框 |
-| 1 / 2 / 3 | 单看 A / 单看 B / 恢复滑动 |
-| X / B | 互换 / 添加标记 |
-| M / L / F | 静音开关 / 循环 / 全屏 |
-| Ctrl + 滚轮 / 双击 | 围绕指针缩放 / 复位画面 |
-| ? | 查看帮助 |
+[可复制的镜头单和验收记录](guide/shot.md)　·　[制作与交付](guide/workflow.md)　·　[常见故障](guide/troubleshooting.md)　·　[验收手册](guide/qa.md)
 
-## 离线、素材与隐私
+## 可复现范围与附带工具
 
-解压整个 ZIP 后双击 **`index.html`**。部分浏览器限制本地网页读取演示片段的像素。若出现提示，选择解压目录中的 **`example/reflection.mp4`**，即可恢复示例选框和曲线。也可以随时直接打开自己的文件。
+公开内容包括教学用同机位实验、通用渲染器、八个模型、独立街景网页及其运行资源。原片完整 Blender 工程、专用导出链和全套底片未随仓库发布。三张样图是重新渲染的教学例子，原片对比的取舍见[实验说明](comparison/README.md)。
 
-- 在线示例从固定地址读取一个 MP4，进度条旁可取消。点击“打开文件”也会停止加载示例。空白入口跳过示例。页面在当前浏览器内读取所选素材，没有上传接口、统计脚本或外部字体。清空、刷新或关闭前请导出需要保留的标记。Markdown 包含文件名和备注，对外分享前请检查。CSV 只含列名和数值。
-- 当前下载包附一段 6 秒无声试片，960 × 540、24 fps、144 帧，供测量倒影跳变使用。
-- [8 个街景白模及材质参数](https://github.com/enginvactin-dotcom/afterrain-workbench/tree/main/models) 为独立静态 GLB。模型检查页使用 WebGL 2，可滑动查看白模和材质。网页离线缓存只含同一组模型的压缩副本。
-- [制作流程、纠错、QA 与实时三维网页手册](https://github.com/enginvactin-dotcom/afterrain-workbench/tree/main/guide) 提供 Markdown 与可打印的排版阅读页。
-- 本仓库公开供浏览和下载。未附额外的开源、商用或再分发许可。
-
-## 核验下载包
-
-正常使用工作台无需 Python。要核对原始下载内容，在**刚解压的完整目录**中运行 `python -B tools/check.py`，需要 Python 3.9 以上版本，无第三方依赖。它会检查文件清单、SHA-256、检测台示例片段的轨道与时长、模型结构和离线预览副本。手册、独立街景和 TokyoThree 也纳入校验。请在安装 Node 依赖或生成自定义素材之前核验，额外文件会被列出。
-
-`python -B tools/pack.py` 可从 `models` 下的八个文件重新生成网页模型缓存。不同压缩库版本可能生成不同的压缩字节。修改源码后，维护者可用 `python -B tools/check.py --write-sums` 在结构检查通过后更新校验清单。验证下载时无需重建缓存或重写校验清单。
+- [模型检查 ↗](https://enginvactin-dotcom.github.io/afterrain-workbench/models.html) 与 [问题帧检测台 ↗](https://enginvactin-dotcom.github.io/afterrain-workbench/) 可辅助验收。[工具用法与快捷键](guide/workbench.md)
+- [下载仓库](https://github.com/enginvactin-dotcom/afterrain-workbench/archive/refs/heads/main.zip) 后，安装依赖前可在完整目录运行 `python -B tools/check.py` 校验文件。各示例的命令均从仓库根目录执行。
+- 本仓库公开供浏览和下载。未附额外的开源、商用或再分发许可。第三方依赖与街景素材说明见[鸣谢](street/credits.txt)和[Three.js 许可](street/vendor/LICENSE)。

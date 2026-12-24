@@ -1,10 +1,10 @@
 import * as T from 'three';
 import {extraModels} from './traffic.js';
 
-// File edition supplies these very bytes in the document. The development
-// entry uses only relative project URLs. No backend or third-party host.
+// ?shaders=source reads editable GLSL. Normal visits still use the packed assets.
+const sourceShaders = new URLSearchParams(location.search).get('shaders') === 'source';
 export async function bytes(path) {
-  if (window.__readLocal) return window.__readLocal(path);
+  if (window.__readLocal && !(sourceShaders && path.endsWith('.glsl'))) return window.__readLocal(path);
   const r = await fetch('./' + path);
   if (!r.ok) throw new Error(path + ' · ' + r.status);
   return r.arrayBuffer();

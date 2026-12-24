@@ -208,6 +208,13 @@ export async function loadShot(options) {
       }
       if (!lens && !hasSubject()) throw Error('预览中没有可见模型，请检查网格、尺度或视角');
       pose(0);
+      // 记录原场景的原点和三个单位轴端点，供跨渲染器的镜头校验使用。
+      if (lens && options.ext==='.glb') {
+        shot.meta.axisPixels=[[0,0,0],[1,0,0],[0,1,0],[0,0,1]].map(p=>{
+          const ndc=new T.Vector3(...p).applyMatrix4(normalized.matrixWorld).project(camera);
+          return [(1+ndc.x)*options.width/2,(1-ndc.y)*options.height/2];
+        });
+      }
     },
     meta:{fps,frames,meshes:meshes.length,dynamic:changing,scale,
       camera:lens ? lens.name || 'model' : 'auto',animation:clip?.name|| (turn?'turntable':'still'),

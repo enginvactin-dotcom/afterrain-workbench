@@ -1,6 +1,6 @@
 # 街景模型
 
-**[在线检查白模与材质](https://enginvactin-dotcom.github.io/afterrain-workbench/models.html)**　·　[文字经验手册](https://enginvactin-dotcom.github.io/afterrain-workbench/guide/)　·　[问题帧检测台](https://enginvactin-dotcom.github.io/afterrain-workbench/)
+**[在线检查白模与材质](https://enginvactin-dotcom.github.io/afterrain-workbench/models.html)**　·　[白模、尺度与相机](../guide/clay.md)　·　[同机位双路线渲染](../comparison/README.md)
 
 打开模型检查页，拖动分界线对照白模与材质。拖动画面旋转，按住 Shift 拖动平移，滚轮或双指缩放，双击复位。可切换前视、侧视、俯视和法线模式。
 
@@ -24,4 +24,6 @@
 
 详细尺寸、三角面数和 SHA-256 见 [catalog.json](catalog.json)。如浏览器缺少 WebGL 2 或 gzip 流解压支持，可以直接下载表中的 GLB。
 
-[返回影像对比台说明](../README.md)
+部分车辆保留了原片的独立转向指示块。换到反向或近景时，检查 `Indicator / steel`、`Indicator / taxi`、`Indicator / parcel` 等节点与实体灯组的位置关系。遇到悬空的辅助几何，可以参考[银灰轿车的前后对照](../guide/clay.md)，在实验副本中单独隐藏。
+
+[制作路线](../guide/README.md)　·　[回到项目首页](../README.md)

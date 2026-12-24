@@ -1,6 +1,6 @@
 # TokyoThree 的渲染方法
 
-[一条命令开始](README.md)　·　[命令入口](run.mjs)　·　[同帧验证](src/verify.mjs)
+[一条命令开始](README.md)　·　[光影实验](../guide/threejs.md)　·　[命令入口](run.mjs)　·　[同帧验证](src/verify.mjs)
 
 ## 适用范围
 

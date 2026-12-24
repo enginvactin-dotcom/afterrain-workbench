@@ -1,22 +1,31 @@
-# 影像制作与问题帧排查
+# 从模型到画面的制作路线
 
-[打开排版阅读版](https://enginvactin-dotcom.github.io/afterrain-workbench/guide/)　·　[试用问题帧检测台](https://enginvactin-dotcom.github.io/afterrain-workbench/)　·　[查看白模资产](https://github.com/enginvactin-dotcom/afterrain-workbench/tree/main/models)
+[仓库首页](../README.md)　·　[交给 AI 的执行顺序](../AGENTS.md)　·　[镜头单与验收记录](shot.md)　·　[运行同机位实验](../comparison/README.md)
 
-从一段城市街景的制作、返工和网页改编中，整理出四章可以分开读的笔记。做视频可以从第一章开始，做实时三维网页可以直接读[第四章](https://enginvactin-dotcom.github.io/afterrain-workbench/guide/#realtime)。
+这个项目用一辆车讲光影，用一条街讲运动。先让模型在镜头里站得住，再决定每一帧怎样画。开放机位以后，还要考虑观众能够到达哪里，以及每次转身需要重新计算什么。
 
-| 章节 | 从哪里开始 |
-| --- | --- |
-| [01　制作流程](https://github.com/enginvactin-dotcom/afterrain-workbench/blob/main/guide/workflow.md) | 从镜头意图、尺度和时间轴，走到预演、出帧、循环与封存 |
-| [02　纠错手册](https://github.com/enginvactin-dotcom/afterrain-workbench/blob/main/guide/troubleshooting.md) | 通过倒影跳变、日轮锯齿、动作与接缝等症状，找到下一项测试 |
-| [03　QA 手册](https://github.com/enginvactin-dotcom/afterrain-workbench/blob/main/guide/qa.md) | 复核画面、测量区域变化、检查声音和编码，留下可复现的验收记录 |
-| [04　实时三维网页](https://github.com/enginvactin-dotcom/afterrain-workbench/blob/main/guide/realtime.md) | 把镜头变成可探索的空间，校准相机与材质，排查跟拍卡顿，验证声音和交互 |
+## 按顺序学
 
-## 跟着示例看一次
+| 步骤 | 带着什么问题读 | 看完可以动手做什么 |
+| --- | --- | --- |
+| [01 白模、尺度与镜头](clay.md) | 轮胎离地、模型相交和构图问题能否先排除？ | 在[模型库](../models/README.md)选一个资产，锁定单位、坐标、相机与动作边界 |
+| [02 A · Blender Cycles](cycles.md) | 窗玻璃和车漆为什么能映出灯箱，为什么会闪？ | 运行[棚拍脚本](../comparison/blender_studio.py)，只改变光源大小，对照阴影与高光 |
+| [02 B · Three.js、WebGL 2 和 GLSL](threejs.md) | 怎样用几次绘制得到投影、接触暗部和湿路？ | 运行 [TokyoThree](../tokyo-three/README.md)，对照开启与关闭阴影、缓存的结果 |
+| [03 交互网页的镜头调度与搭建](../street/README.md) | 观众转过身以后，哪些画外内容必须补全？ | 从[两个机位的小样](web-start.md)起步，逐步加入街区、天气、车流和列车 |
+| [04 网页性能与复核](performance.md) | 镜头移动时的顿挫来自输入、模拟、渲染还是显示？ | 用[批量检查](../tools/check_street.mjs)生成机位样本，比较固定条件下的帧间隔 |
+| [05 验收与回查](qa.md) | 怎样证明问题真的修好了？ | 写出问题出现的时刻、复现条件、对照结果和剩余风险 |
 
-打开检测台，停在第 51 帧。依次点击“倒影”“路面”“列车”，再切到“像素差”。试着解释为什么列车的像素差最大，倒影的平均亮度变化却更明显。实测数字与背后的判断见[纠错手册](https://github.com/enginvactin-dotcom/afterrain-workbench/blob/main/guide/troubleshooting.md)第二节。
+两种渲染都从白模阶段确认过的几何、相机和时间出发。先跑[一条命令的对照实验](../comparison/README.md)，再分别读两种方法。做互动网页可直接复用资产与 Three.js 经验，无需先把整个场景用 Cycles 算成视频。
 
-## 在实时场景里走一遍
+## 从症状找入口
 
-单独打开[雨后街景](https://enginvactin-dotcom.github.io/afterrain-workbench/street/)，站在高架边跟随一列车，转身看它离开。试着在下雨时重复操作，再把视线移到桥下。留意物体什么时候退出画面、哪里出现雨丝，以及哪次操作会打断运动。可用[对照试验表](https://enginvactin-dotcom.github.io/afterrain-workbench/guide/#realtime-05)选一项复查，用[验收记录表](https://enginvactin-dotcom.github.io/afterrain-workbench/guide/#realtime-08)记下结果。
+- **第一张图就不对**　回到[白模与镜头](clay.md)。量一个参照物，看坐标和镜头，用几何轮廓区分透视错误与材质问题。
+- **车漆像塑料、轮子浮起来**　对比 [Cycles 灯箱](cycles.md) 与 [Three.js 光影分层](threejs.md)，分别关掉反射或附加投影找来源。
+- **单帧正常，连续播放时倒影闪烁**　按[纠错手册](troubleshooting.md)对照线性底片、降噪、显色和编码。再看[制作流程](workflow.md)的预演、时间轴、接缝和封存。
+- **转头才看见穿模，跟车时偶发卡顿**　先看[街景源码导读](../street/README.md)，再按[实时网页对照试验](realtime.md)缩小范围。
 
-手册为纯文字，包括表格和测量示例。阅读版可用浏览器的打印功能保存为 PDF。
+## 进一步阅读
+
+[原四篇制作与排错笔记的排版阅读版 ↗](https://enginvactin-dotcom.github.io/afterrain-workbench/guide/) 支持浏览器打印。这部分收录制作流程、纠错、验收与实时网页经验。新增的同机位实验、两种渲染详解和源码导读见上表。
+
+[附录 · 问题帧检测台](workbench.md) 说明如何叠加两张图、比较一段视频的相邻帧和导出测量记录。

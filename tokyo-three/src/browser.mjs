@@ -60,9 +60,13 @@ async function mount(page,model) {
   return '/input/'+encodeURIComponent(basename(model));
 }
 
-export async function withBrowser(model,options,run) {
-  const browser=await chromium.launch({executablePath:installedBrowser(),headless:true,
+export function openBrowser() {
+  return chromium.launch({executablePath:installedBrowser(),headless:true,
     chromiumSandbox:true,args:['--enable-gpu','--disable-background-networking']});
+}
+
+export async function withBrowser(model,options,run) {
+  const browser=await openBrowser();
   try {
     const page=await browser.newPage({serviceWorkers:'block'});
     const errors=[];

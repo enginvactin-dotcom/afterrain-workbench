@@ -1,5 +1,7 @@
 # TokyoThree · 一条命令渲染自己的模型
 
+[制作路线](../guide/README.md)　·　[Three.js 如何计算一帧](../guide/threejs.md)　·　[与 Cycles 同机位对照](../comparison/README.md)　·　[两机位网页起步](../guide/web-start.md)　·　[完整街景](../street/README.md)
+
 给一份模型，自动取景、布光、计算阴影和地面反射。静态模型生成 **PNG**，有动画的模型同时生成 **MP4**。全部在本机运行。
 
 **把下面这段和模型一起交给能访问文件、执行命令的 AI。**

@@ -1,13 +1,16 @@
 """Verify the exact contents of this distribution. Run with python -B tools/check.py."""
 import argparse
 import base64
+import gzip
 import hashlib
 import json
 import math
+import posixpath
 import re
 import struct
 import zlib
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 from pack import HEADER, MODELS, ROOT
 
@@ -19,20 +22,34 @@ TEXT = ('.gitattributes', '.gitignore', 'README.md', 'index.html', 'models.html'
         'app/viewer.js', 'app/models.css', 'app/models.js', 'models/catalog.json',
         'guide/README.md', 'guide/index.html', 'guide/guide.css',
         'guide/workflow.md', 'guide/troubleshooting.md', 'guide/qa.md', 'guide/realtime.md',
-        'models/README.md', 'tools/check.py', 'tools/pack.py')
+        'guide/clay.md', 'guide/cycles.md', 'guide/threejs.md', 'guide/shot.md',
+        'guide/web-start.md', 'guide/performance.md', 'guide/workbench.md', 'AGENTS.md',
+        'comparison/README.md', 'comparison/shot.json', 'comparison/run.py',
+        'comparison/blender_studio.py', 'models/README.md', 'tools/check.py',
+        'tools/pack.py', 'tools/check_street.mjs')
+SAMPLES = tuple('comparison/' + name + '.png' for name in (
+    'clay', 'cycles', 'cycles-small-key', 'three', 'three-no-shadow'))
+VIEWS = tuple('guide/views/' + name + '.png' for name in (
+    '0-after', '4-after', '7-after', 'sedan-raw', 'sedan-clean'))
+SHADERS = tuple('src/' + name + '.glsl' for name in (
+    'block', 'blockVert', 'common', 'glow', 'object', 'objectVert', 'patina',
+    'post', 'rain', 'rainVert', 'reflect', 'road', 'shadow', 'sky'))
 STREET_MODULES = ('app', 'assets', 'blocks', 'controls', 'garden', 'music', 'neighborhood',
                   'pacing', 'plates', 'render', 'route', 'sound', 'time', 'traffic',
                   'viaduct', 'view', 'visibility')
-STREET_TEXT = ('street/.gitattributes', 'street/index.html', 'street/credits.txt',
+STREET_TEXT = ('street/README.md', 'street/.gitattributes', 'street/index.html', 'street/credits.txt',
+               *('street/' + key for key in SHADERS),
                'street/demo/index.html', 'street/src/ui.css', 'street/vendor/LICENSE',
                'street/vendor/three.core.js', 'street/vendor/three.module.js',
                *('street/src/' + name + '.js' for name in STREET_MODULES))
 TOKYO_TEXT = tuple('tokyo-three/' + name for name in (
-    'README.md', 'METHOD.md', 'run.mjs', 'export_blender.py', 'package.json', 'package-lock.json',
+    'README.md', 'METHOD.md', 'first-scene.html', 'run.mjs', 'export_blender.py',
+    'package.json', 'package-lock.json',
     'src/browser.mjs', 'src/model.js', 'src/horizon.js', 'src/renderer.js', 'src/verify.mjs',
     'shaders/restore.frag', 'shaders/compose.frag'))
 FILES = sorted((*TEXT, *STREET_TEXT, *TOKYO_TEXT, DEMO, *('models/' + i + '.glb' for i in MODELS),
-                'street/cover.jpg', 'street/demo/afterrain.mp4', 'tokyo-three/preview.png'))
+                'street/cover.jpg', 'street/demo/afterrain.mp4', 'tokyo-three/preview.png',
+                *SAMPLES, *VIEWS))
 
 
 def require(condition, message):
@@ -174,7 +191,35 @@ def street_data():
                 and isinstance(size, int) and size > 0, 'Invalid street resource')
         entries['street/' + name] = size
     require(len(entries) == len(manifest), 'Duplicate street resource')
-    return entries
+    require({k for k in manifest if k.endswith('.glsl')} == set(SHADERS), 'Unexpected shader list')
+    return entries, manifest
+
+
+def verify_learning_files(files, manifest):
+    """Check source parity, reference images and case-sensitive relative Markdown links."""
+    for key in SHADERS:
+        path, packed, _ = manifest[key]
+        raw = files['street/' + path]
+        require((gzip.decompress(raw) if packed else raw) == files['street/' + key],
+                'Shader differs from the street bundle: ' + key)
+
+    shot = json.loads(files['comparison/shot.json'])
+    require(shot['model'] == '../models/taxi.glb', 'Unexpected reference model')
+    for name in (*SAMPLES, *VIEWS):
+        image = files[name]
+        size = (shot['width'], shot['height']) if name in SAMPLES else (960, 540)
+        require(image.startswith(b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR')
+                and struct.unpack_from('>II', image, 16) == size
+                and image.endswith(b'\x00\x00\x00\x00IEND\xaeB\x60\x82'), 'Bad PNG: ' + name)
+    require(len({sha(files[k]) for k in SAMPLES}) == len(SAMPLES), 'Duplicate studio sample')
+
+    for source in (s for s in files if s.endswith('.md')):
+        for link in re.findall(r'\]\(([^)\s]+)\)', files[source].decode('utf-8')):
+            url = urlsplit(link)
+            if url.scheme or url.netloc or not url.path:
+                continue
+            target = posixpath.normpath(posixpath.join(posixpath.dirname(source), unquote(url.path)))
+            require(target in files, f'Broken local link in {source}: {link}')
 
 
 def main():
@@ -183,7 +228,7 @@ def main():
     opt = parser.parse_args()
     paths = {p.relative_to(ROOT).as_posix() for p in ROOT.rglob('*') if p.is_file() and
              not set(p.relative_to(ROOT).parts).intersection({'.git', '__pycache__'})}
-    resources = street_data()
+    resources, manifest = street_data()
     expected = sorted([*FILES, *resources])
     extras = paths - set(expected) - {SUMS}
     require(not extras, 'Unexpected files: ' + str(sorted(extras)))
@@ -201,6 +246,7 @@ def main():
                 require(not re.search(r'[A-Za-z0-9+/]{240,}', text), 'Unexpected embedded data in ' + name)
     verify_excerpt(files[DEMO])
     verify_cache(files)
+    verify_learning_files(files, manifest)
     sums = ''.join(sha(files[f]) + '  ' + f + '\n' for f in expected).encode('ascii')
     dest = ROOT / SUMS
     require(not dest.is_symlink(), 'Checksum path is a symlink')
