@@ -1,0 +1,39 @@
+雨上がり、18時40分  ·  桜川一丁目
+Afterrain  /  互动街景本地版
+
+一、下载后直接体验
+
+请将 Afterrain-Offline.zip 完整解压，双击解压目录里的 index.html。
+用开启硬件加速的新版 Chrome 或 Edge 打开。第一次加载时请稍等几秒。
+模型、纹理、动画、环境声、配乐和渲染程序都已嵌入，可以断网使用。
+不需要安装 Python、Node.js、Blender 或浏览器插件。
+
+拖动环顾，滚轮变焦，W A S D 移动。1–9 和 E 切换机位，0 复位。
+R 切换雨天与雨后，B 双轨会车，空格暂停。M 开环境声，N 开配乐。
+按 / 调整画质和车流。若画面不流畅，可先选「节能」和 30 帧。
+
+二、在本机部署
+
+离线包里的 index.html 可以直接作为本地静态站点的首页。
+如需通过 HTTP 访问，可在解压目录打开终端并运行下面的命令。
+使用此命令需要 Python 3。Windows 也可把 python 换成 py，macOS 或 Linux 可用 python3。
+
+    python -m http.server 8000 --bind 127.0.0.1
+
+浏览器访问 http://127.0.0.1:8000/ 。按 Ctrl+C 关闭服务。
+如果端口被占用，可把命令和地址中的 8000 一起换成 8080。
+
+从 GitHub 下载的是整个源码仓库时，请在 street 目录运行同一条命令。
+源码版需要保留 data、src 和 vendor 等子目录，通过 HTTP 打开。
+只有独立离线包的 index.html 可以直接双击启动街景。
+
+三、本地使用许可
+
+允许任何人免费下载、保存和备份本项目的互动街景，在自己的设备或
+自用的私有网络中部署并运行，包括使用本地静态服务器离线体验。
+请保留随附的署名和许可文件。此许可仅适用于本街景的本地使用，
+不额外授予公开镜像、对外再分发、商业使用或拆分转售素材的权利。
+第三方内容沿用各自许可，详见 credits.txt 和 vendor/LICENSE。
+
+下载与更新  https://github.com/enginvactin-dotcom/afterrain-workbench/tree/main/street
+在线体验    https://enginvactin-dotcom.github.io/afterrain-workbench/street/

@@ -1,6 +1,6 @@
 # 03　把一个固定镜头做成可走动的街区
 
-[在线进入街景 ↗](https://enginvactin-dotcom.github.io/afterrain-workbench/street/)　·　[制作路线](../guide/README.md)　·　[用自己的 GLB 起步](../guide/web-start.md)　·　[性能与验收](../guide/performance.md)
+[在线进入街景 ↗](https://enginvactin-dotcom.github.io/afterrain-workbench/street/)　·　[下载离线版 ↓](https://github.com/enginvactin-dotcom/afterrain-workbench/releases/download/street-v6/Afterrain-Offline.zip)　·　[制作路线](../guide/README.md)　·　[用自己的 GLB 起步](../guide/web-start.md)　·　[性能与验收](../guide/performance.md)
 
 | 街口 · 60.9 mm | 回望 · 41.42 mm | 屋顶 · 31.24 mm |
 | :---: | :---: | :---: |
@@ -10,7 +10,19 @@
 
 ## 先跑起来
 
-从仓库根目录运行 `python -m http.server 8000 --bind 127.0.0.1`，再打开[本地街景](http://127.0.0.1:8000/street/?seed=184037)。只运行街景需要支持 WebGL 2 和 gzip 流解压的浏览器，无需 Blender 或 npm。这个地址对应实时应用，`street/demo/` 是独立的演示片。
+**直接体验**　[下载 Afterrain-Offline.zip，约 96 MiB](https://github.com/enginvactin-dotcom/afterrain-workbench/releases/download/street-v6/Afterrain-Offline.zip)。完整解压，双击解压目录中的 `index.html`，用开启硬件加速的新版 Chrome 或 Edge 打开。模型、纹理、动画、天气、声音和配乐都在页面里，断网可用。无需安装 Python、Blender 或 npm。若下载页同时列出 Source code，请选择上面的 **Afterrain-Offline.zip**。
+
+**本机部署**　允许免费下载、备份和在自己的设备或自用私有网络中部署运行，详见[本地使用许可](LOCAL.txt)。可将离线包解压到本地静态站点目录。想分别查看和修改 JS、GLSL 或数据文件时，[下载完整仓库](https://github.com/enginvactin-dotcom/afterrain-workbench/archive/refs/heads/main.zip)，解压后只需保留 `street/` 目录及其内容。
+
+有 Python 3 时，在**离线包解压目录**或**仓库的 `street/` 目录**中打开终端，运行下面的命令。
+
+```sh
+python -m http.server 8000 --bind 127.0.0.1
+```
+
+打开 [http://127.0.0.1:8000/](http://127.0.0.1:8000/)，按 Ctrl+C 停止服务。命令只监听本机。Windows 可将 `python` 改为 `py`，macOS 或 Linux 可用 `python3`。在[仓库根目录](../README.md)运行同一命令时，地址为 [http://127.0.0.1:8000/street/](http://127.0.0.1:8000/street/)。
+
+源码版的 `street/index.html` 需要通过 HTTP 读取相邻的 `src/`、`vendor/` 和 `data/`，直接双击请用离线版。使用其他静态服务器时，请保持相对路径，让 `.js` 以 JavaScript 类型返回，`.bin` 保持原始字节。浏览器需要支持 WebGL 2 和 gzip 流解压。演示视频在源码版 `demo/` 中，离线版仅包含交互街景。
 
 打开机位菜单，试一次街口、转角、高架、回望。拖动环顾，WASD 移动，滚轮变焦，0 复位，R 切换天气，J 和 K 分别发车，B 请求会车，T 切自动模式，空格暂停。不同浏览器对声音播放有交互要求，先在界面打开需要的声轨。
 
@@ -70,7 +82,7 @@
 
 ## 4　按画面找到对应的着色器
 
-从本地打开[可编辑着色器模式](http://127.0.0.1:8000/street/?seed=184037&shaders=source)。在工作副本修改 `street/src/*.glsl`，刷新就能测试。默认访问继续读取已打包资源。这个开关只影响着色器。切回默认地址可以和发布版本对照。
+用源码版打开可编辑着色器模式。根据启动位置选择[从 street 目录启动](http://127.0.0.1:8000/?seed=184037&shaders=source)或[从仓库根目录启动](http://127.0.0.1:8000/street/?seed=184037&shaders=source)。在工作副本修改 `street/src/*.glsl`，刷新就能测试。默认访问继续读取已打包资源。这个开关只影响着色器。切回默认地址可以和发布版本对照。
 
 | 想改哪里 | 代码 | 第一项测试 |
 | --- | --- | --- |

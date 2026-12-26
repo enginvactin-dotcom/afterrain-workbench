@@ -2,7 +2,7 @@
 
 《雨上がり、18時40分》从一个雨后的街口开始。列车掠过高架，车灯倒映在湿路面上。从这段固定镜头到可以四处张望的网页，制作中有三个关键问题。**怎样用白模确定构图？两种渲染方式怎样算出光影？观众可以走动以后，场景要怎样搭？**
 
-[制作路线](guide/README.md)　·　[交给 AI 执行](AGENTS.md)　·　[同机位实验](comparison/README.md)　·　[进入实时街景 ↗](https://enginvactin-dotcom.github.io/afterrain-workbench/street/)
+[制作路线](guide/README.md)　·　[交给 AI 执行](AGENTS.md)　·　[同机位实验](comparison/README.md)　·　[进入实时街景 ↗](https://enginvactin-dotcom.github.io/afterrain-workbench/street/)　·　[下载离线街景 ↓](https://github.com/enginvactin-dotcom/afterrain-workbench/releases/download/street-v6/Afterrain-Offline.zip)
 
 ## 一辆车，一个镜头
 
@@ -32,6 +32,8 @@ python comparison/run.py
 
 [![《雨上がり、18時40分》实时三维街景，点击进入](street/cover.jpg)](https://enginvactin-dotcom.github.io/afterrain-workbench/street/)
 
+**想在自己的电脑上看雨？** [下载离线版 ZIP，约 96 MiB](https://github.com/enginvactin-dotcom/afterrain-workbench/releases/download/street-v6/Afterrain-Offline.zip)，解压后双击 `index.html`，推荐使用 Chrome 或 Edge。模型、纹理、列车动画、环境声和配乐都在文件里，断网也能运行。需要搭建本机站点或阅读源码，见[本地部署步骤](street/README.md#先跑起来)。
+
 [进入网页 ↗](https://enginvactin-dotcom.github.io/afterrain-workbench/street/)　·　[相机](street/src/view.js)　·　[转场](street/src/controls.js)　·　[街区](street/src/neighborhood.js)　·　[交通](street/src/traffic.js)　·　[湿路着色器](street/src/road.glsl)　·　[性能检查](tools/check_street.mjs)
 
 从街口看列车遮住夕阳，再到高架看它驶出弯道。转身后，原先画外的屋顶也进入画面。网页复用三维资产与动画数据，随着观察位置重画街区、交通、阴影和倒影。先读[镜头调度、搭建与性能](street/README.md)，再看源码。
@@ -52,4 +54,4 @@ python comparison/run.py
 
 - [模型检查 ↗](https://enginvactin-dotcom.github.io/afterrain-workbench/models.html) 与 [问题帧检测台 ↗](https://enginvactin-dotcom.github.io/afterrain-workbench/) 可辅助验收。[工具用法与快捷键](guide/workbench.md)
 - [下载仓库](https://github.com/enginvactin-dotcom/afterrain-workbench/archive/refs/heads/main.zip) 后，安装依赖前可在完整目录运行 `python -B tools/check.py` 校验文件。各示例的命令均从仓库根目录执行。
-- 本仓库公开供浏览和下载。未附额外的开源、商用或再分发许可。第三方依赖与街景素材说明见[鸣谢](street/credits.txt)和[Three.js 许可](street/vendor/LICENSE)。
+- 本仓库公开供浏览和下载。互动街景另明确允许[免费本地部署和运行](street/LOCAL.txt)。未额外授予公开镜像、商用或再分发许可。第三方依赖与素材按各自许可使用，见[鸣谢](street/credits.txt)和[Three.js 许可](street/vendor/LICENSE)。

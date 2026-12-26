@@ -84,5 +84,6 @@
 !/tokyo-three/shaders/compose.frag
 !/street/
 !/street/README.md
+!/street/LOCAL.txt
 !/street/src/
 !/street/src/*.glsl

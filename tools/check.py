@@ -37,7 +37,7 @@ SHADERS = tuple('src/' + name + '.glsl' for name in (
 STREET_MODULES = ('app', 'assets', 'blocks', 'controls', 'garden', 'music', 'neighborhood',
                   'pacing', 'plates', 'render', 'route', 'sound', 'time', 'traffic',
                   'viaduct', 'view', 'visibility')
-STREET_TEXT = ('street/README.md', 'street/.gitattributes', 'street/index.html', 'street/credits.txt',
+STREET_TEXT = ('street/README.md', 'street/LOCAL.txt', 'street/.gitattributes', 'street/index.html', 'street/credits.txt',
                *('street/' + key for key in SHADERS),
                'street/demo/index.html', 'street/src/ui.css', 'street/vendor/LICENSE',
                'street/vendor/three.core.js', 'street/vendor/three.module.js',
